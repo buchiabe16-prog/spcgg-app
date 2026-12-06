@@ -60,6 +60,26 @@ export const google = () => run(() => M.auth.signInWithPopup(M.a, new M.auth.Goo
 export const resetPassword = (email) => run(() => M.auth.sendPasswordResetEmail(M.a, email.trim()));
 export const logout = () => run(() => M.auth.signOut(M.a));
 
+/** Deletes the signed-in member: favorites, profile document, then the login itself. Needs a fresh sign-in (password or Google). */
+export async function deleteAccount(password) {
+  const u = account.user; if (!M || !u) return { err: "notCfg" };
+  try {
+    const prov = ((u.providerData || [])[0] || {}).providerId;
+    if (prov === "password") {
+      if (!password) return { err: "errCred" };
+      await M.auth.reauthenticateWithCredential(u, M.auth.EmailAuthProvider.credential(u.email, password));
+    } else {
+      await M.auth.reauthenticateWithPopup(u, new M.auth.GoogleAuthProvider());
+    }
+    const favs = await M.fs.getDocs(M.fs.collection(M.db, "users", u.uid, "favorites"));
+    await Promise.all(favs.docs.map((d) => M.fs.deleteDoc(d.ref)));
+    await M.fs.deleteDoc(M.fs.doc(M.db, "users", u.uid));
+    await M.auth.deleteUser(u);
+    return { ok: true };
+  } catch (e) { const k = errKey(e); return k ? { err: k } : { cancelled: true }; }
+}
+export const accountProvider = () => (((account.user && account.user.providerData) || [])[0] || {}).providerId || "";
+
 export async function saveProfile(p) {
   const u = account.user; if (!M || !u) return { err: "notCfg" };
   const data = { name: p.name.trim(), status: p.status, department: p.department, year: p.year, gender: p.gender || "", email: u.email || "", updatedAt: M.fs.serverTimestamp() };

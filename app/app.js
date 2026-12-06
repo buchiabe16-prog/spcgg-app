@@ -1,6 +1,6 @@
 // ግቢ ጉባኤ · SPCGG web app (iPhone / any browser). No build step. Reads the same public Firestore content as the Android app.
 import { pushConfigured, pushSupported, pushPrefs, pushEnable, pushUpdate, pushOff } from "./push.js";
-import { account as A, onAccount, startAccount, signUp, signIn, google, resetPassword, logout, saveProfile, isFav, toggleFav } from "./account.js";
+import { account as A, onAccount, startAccount, signUp, signIn, google, resetPassword, logout, deleteAccount, accountProvider, saveProfile, isFav, toggleFav } from "./account.js";
 const C = window.SPCGG || {};
 const configured = C.projectId && !/^YOUR_/.test(C.projectId) && C.apiKey && !/^YOUR_/.test(C.apiKey);
 const $ = (s) => document.querySelector(s);
@@ -52,6 +52,7 @@ const T = {
     pushT: "Notifications", pushAsk: "Get announcements on this phone", pushTurn: "Turn on", pushNews: "Announcements", pushEv: "Event reminders", on: "On", pushOff: "Turn off notifications",
     pushDenied: "Notifications are blocked for this app. Allow them in your phone's Settings, then try again.", pushIos: "To get notifications on iPhone, first add this app to your Home Screen (Share ▸ Add to Home Screen) and open it from there. Needs iOS 16.4 or newer.",
     synaxarium: "Synaxarium", synaxPick: "Pick a date", noSynax: "No reading has been added for this day yet.", synaxToday: "Today's saints",
+    delAcct: "Delete my account", delWarn: "This permanently deletes your account, your profile and your favorites. Notes saved on this phone are removed too. This cannot be undone.", delPw: "Enter your password to confirm", delGo: "Delete permanently", delDone: "Your account was deleted",
     pushNo: "This browser does not support notifications.", pushOk: "Notifications are on", pushFail: "Could not turn on notifications. Try again.",
   },
   am: {
@@ -93,6 +94,7 @@ const T = {
     pushT: "ማሳወቂያዎች", pushAsk: "ማስታወቂያዎችን በዚህ ስልክ ላይ ተቀበል", pushTurn: "አብራ", pushNews: "ማስታወቂያዎች", pushEv: "የዝግጅት ማስታወሻዎች", on: "አብራ", pushOff: "ማሳወቂያዎችን አጥፋ",
     pushDenied: "ለዚህ መተግበሪያ ማሳወቂያ ታግዷል። በስልክዎ ቅንብሮች ውስጥ ፈቅደው እንደገና ይሞክሩ።", pushIos: "በአይፎን ማሳወቂያ ለመቀበል መጀመሪያ ይህን መተግበሪያ ወደ መነሻ ገጽ ያክሉት (Share ▸ Add to Home Screen) እና ከዚያ ይክፈቱት። iOS 16.4 እና ከዚያ በላይ ያስፈልጋል።",
     synaxarium: "ስንክሳር", synaxPick: "ቀን ምረጥ", noSynax: "ለዚህ ቀን ንባብ ገና አልተጨመረም።", synaxToday: "የዛሬ ስንክሳር",
+    delAcct: "መለያዬን ሰርዝ", delWarn: "ይህ መለያዎን፣ መገለጫዎን እና የተወደዱትን በቋሚነት ይሰርዛል። በዚህ ስልክ ላይ የተቀመጡ ማስታወሻዎችም ይሰረዛሉ። ይህ ተመልሶ አይመለስም።", delPw: "ለማረጋገጥ የይለፍ ቃልዎን ያስገቡ", delGo: "በቋሚነት ሰርዝ", delDone: "መለያዎ ተሰርዟል",
     pushNo: "ይህ አሳሽ ማሳወቂያን አይደግፍም።", pushOk: "ማሳወቂያ በርቷል", pushFail: "ማሳወቂያን ማብራት አልተቻለም። እንደገና ይሞክሩ።",
   },
 };
@@ -701,12 +703,17 @@ function pushBlock() {
 const pushSync = (extra) => pushUpdate(C, { lang, ...(extra || {}) }).then(() => render(true));
 
 // ----- more / settings
+function deletePanel() {
+  if (!viewCtx.delOpen) return `<p style="margin:-4px 0 14px"><button class="lnk2" style="color:var(--red)" data-act="delOpen">${esc(t("delAcct"))}</button></p>`;
+  const pw = accountProvider() === "password";
+  return `<div class="card" style="margin:0 0 14px;border-color:var(--red)"><p style="margin:0 0 10px">${esc(t("delWarn"))}</p>${pw ? `<input id="del_pw" type="password" placeholder="${esc(t("delPw"))}" autocomplete="current-password" class="search" style="margin:0 0 10px;width:100%">` : ""}<p id="del_msg" style="color:var(--red);margin:0 0 10px;min-height:1.2em"></p><div style="display:flex;gap:10px"><button class="pill" data-act="delClose">${esc(t("cancel"))}</button><button class="pill" style="background:var(--red);color:#fff;border-color:var(--red)" data-act="delGo">${esc(t("delGo"))}</button></div></div>`;
+}
 function viewMore() {
   const c = D.config.contactLinks || {}, a = D.config.app || {};
   const links = [["instagram", c.instagram], ["telegram", c.telegram], ["youtube", c.youtube]].filter(([, u]) => linkSafe(u));
   const u = A.user;
   const card = u ? `<div class="hero" style="margin:0 0 14px"><div class="row" style="gap:14px"><div class="avatar">${avatar()}</div><div><b class="serif" style="font-size:1.15rem">${esc((A.profile && A.profile.name) || u.displayName || u.email || "")}</b><div class="r" style="color:var(--soft);font-size:.85rem">${esc(profileSummary(A.profile) || u.email || "")}</div></div></div>
-      <p style="margin:14px 0 0;display:flex;gap:18px"><a href="#/setup" class="lnk2">${esc(t("edit"))}</a><button class="lnk2" data-act="logout">${esc(t("out"))}</button></p></div>`
+      <p style="margin:14px 0 0;display:flex;gap:18px"><a href="#/setup" class="lnk2">${esc(t("edit"))}</a><button class="lnk2" data-act="logout">${esc(t("out"))}</button></p></div>${deletePanel()}`
     : `<div class="hero" style="margin:0 0 14px"><div class="row" style="gap:14px"><div class="avatar">${avatar()}</div><div><b class="serif" style="font-size:1.1rem">${esc(t("guest"))}</b><div style="color:var(--soft);font-size:.85rem">${esc(t("signInHint"))}</div></div></div><p style="margin:14px 0 0"><a href="#/signin" class="lnk2">${esc(t("signIn"))} ›</a></p></div>`;
   return `<h1 class="title">${esc(t("settings"))}</h1><div class="pad">${card}
   <a class="set" href="#/favorites"><span>♥ ${esc(t("favs"))}</span><span>›</span></a>
@@ -822,6 +829,17 @@ document.addEventListener("click", (e) => {
     case "toggleSignup": viewCtx.signup = !viewCtx.signup; viewCtx.authMsg = ""; render(false); break;
     case "forgot": { const em = ($("#f_email")?.value || "").trim(); const msg = $("#f_msg"); if (!/.+@.+\..+/.test(em)) { msg.textContent = t("errEmail"); break; } resetPassword(em).then((r) => { msg.textContent = r.err ? t(r.err) : t("resetSent"); }); break; }
     case "google": google().then((r) => { if (r.err) { viewCtx.authMsg = r.err; const m = $("#f_msg"); if (m) m.textContent = t(r.err); } }); break;
+    case "delOpen": viewCtx.delOpen = true; render(true); break;
+    case "delClose": viewCtx.delOpen = false; render(true); break;
+    case "delGo": {
+      const msg = $("#del_msg"); el.disabled = true;
+      deleteAccount(($("#del_pw") || {}).value || "").then(async (r) => {
+        el.disabled = false;
+        if (r.ok) { try { localStorage.removeItem("spcgg_notes"); store.set("notes", {}); } catch (e) {} try { await pushOff(C); } catch (e) {} viewCtx.delOpen = false; toast(t("delDone")); render(true); }
+        else if (r.err && msg) msg.textContent = t(r.err);
+      });
+      break;
+    }
     case "logout": logout().then(() => { toast(t("out")); render(true); }); break;
     case "noteToggle": { const ta = $("#nt"); if (ta && P.item) saveNote(P.item.id, P.item.title, ta.value); const cur = viewCtx.noteOpen === undefined ? !!getNote(P.item.id).x.trim() : viewCtx.noteOpen; viewCtx.noteOpen = !cur; render(true); break; }
     case "noteTime": { const ta = $("#nt"); if (!ta) break; const base = ta.value === "" || ta.value.endsWith("\n") ? ta.value : ta.value + "\n"; ta.value = base + "[" + fmt(au.currentTime) + "] "; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); saveNote(P.item.id, P.item.title, ta.value); break; }
