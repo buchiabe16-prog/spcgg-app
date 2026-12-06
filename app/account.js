@@ -7,12 +7,16 @@ const listeners = [];
 export const onAccount = (f) => listeners.push(f);
 const emit = () => listeners.forEach((f) => { try { f(); } catch (e) {} });
 
+export function fbConf(cfg) {
+  const conf = { apiKey: cfg.apiKey, authDomain: cfg.authDomain || cfg.projectId + ".firebaseapp.com", projectId: cfg.projectId };
+  if (cfg.appId && !/^YOUR_/.test(cfg.appId)) { conf.appId = cfg.appId; const sid = String(cfg.appId).split(":")[1]; if (sid) conf.messagingSenderId = sid; }
+  return conf;
+}
+
 export async function startAccount(cfg) {
   try {
     const [app, auth, fs] = await Promise.all([import(CDN + "firebase-app.js"), import(CDN + "firebase-auth.js"), import(CDN + "firebase-firestore.js")]);
-    const conf = { apiKey: cfg.apiKey, authDomain: cfg.authDomain || cfg.projectId + ".firebaseapp.com", projectId: cfg.projectId };
-    if (cfg.appId && !/^YOUR_/.test(cfg.appId)) conf.appId = cfg.appId;
-    const fa = app.initializeApp(conf);
+    const fa = app.getApps().length ? app.getApp() : app.initializeApp(fbConf(cfg));
     M = { auth, fs, a: auth.getAuth(fa), db: fs.getFirestore(fa, cfg.database || "default") };
     account.available = true;
     auth.onAuthStateChanged(M.a, (u) => { account.user = u; watch(u); emit(); });

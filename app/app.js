@@ -1,4 +1,5 @@
 // ግቢ ጉባኤ · SPCGG web app (iPhone / any browser). No build step. Reads the same public Firestore content as the Android app.
+import { pushConfigured, pushSupported, pushPrefs, pushEnable, pushUpdate, pushOff } from "./push.js";
 import { account as A, onAccount, startAccount, signUp, signIn, google, resetPassword, logout, saveProfile, isFav, toggleFav } from "./account.js";
 const C = window.SPCGG || {};
 const configured = C.projectId && !/^YOUR_/.test(C.projectId) && C.apiKey && !/^YOUR_/.test(C.apiKey);
@@ -48,6 +49,9 @@ const T = {
     noNotes: "No notes yet. While you listen to a sermon, open the player and write in “My notes”.", notesIntro: "Your private notes. They stay on this phone only.",
     hello: "Welcome", hello_m: "Welcome, brother", hello_f: "Welcome, sister", account: "Account", sermon: "Sermon", hymn: "Hymn",
     offline: "You are offline. Showing saved content.",
+    pushT: "Notifications", pushAsk: "Get announcements on this phone", pushTurn: "Turn on", pushNews: "Announcements", pushEv: "Event reminders", on: "On", pushOff: "Turn off notifications",
+    pushDenied: "Notifications are blocked for this app. Allow them in your phone's Settings, then try again.", pushIos: "To get notifications on iPhone, first add this app to your Home Screen (Share ▸ Add to Home Screen) and open it from there. Needs iOS 16.4 or newer.",
+    pushNo: "This browser does not support notifications.", pushOk: "Notifications are on", pushFail: "Could not turn on notifications. Try again.",
   },
   am: {
     name: "የቅዱስ ጳውሎስ ሕክምና ግቢ ጉባኤ", under: "በማኅበረ ቅዱሳን ሥር",
@@ -85,6 +89,9 @@ const T = {
     notesIntro: "የግል ማስታወሻዎችዎ በዚህ ስልክ ላይ ብቻ ይቀመጣሉ።", notesIntro_m: "የግል ማስታወሻዎችህ በዚህ ስልክ ላይ ብቻ ይቀመጣሉ።", notesIntro_f: "የግል ማስታወሻዎችሽ በዚህ ስልክ ላይ ብቻ ይቀመጣሉ።",
     hello: "ሰላም", hello_m: "ሰላም ወንድሜ", hello_f: "ሰላም እህቴ", account: "መለያ", sermon: "ስብከት", hymn: "መዝሙር",
     offline: "ከመስመር ውጭ ነዎት። የተቀመጠ ይዘት ይታያል።",
+    pushT: "ማሳወቂያዎች", pushAsk: "ማስታወቂያዎችን በዚህ ስልክ ላይ ተቀበል", pushTurn: "አብራ", pushNews: "ማስታወቂያዎች", pushEv: "የዝግጅት ማስታወሻዎች", on: "አብራ", pushOff: "ማሳወቂያዎችን አጥፋ",
+    pushDenied: "ለዚህ መተግበሪያ ማሳወቂያ ታግዷል። በስልክዎ ቅንብሮች ውስጥ ፈቅደው እንደገና ይሞክሩ።", pushIos: "በአይፎን ማሳወቂያ ለመቀበል መጀመሪያ ይህን መተግበሪያ ወደ መነሻ ገጽ ያክሉት (Share ▸ Add to Home Screen) እና ከዚያ ይክፈቱት። iOS 16.4 እና ከዚያ በላይ ያስፈልጋል።",
+    pushNo: "ይህ አሳሽ ማሳወቂያን አይደግፍም።", pushOk: "ማሳወቂያ በርቷል", pushFail: "ማሳወቂያን ማብራት አልተቻለም። እንደገና ይሞክሩ።",
   },
 };
 let lang = store.get("lang", "am"); if (lang !== "am" && lang !== "en") lang = "am";
@@ -621,6 +628,17 @@ function viewNotes() {
       ${open ? `<textarea class="notebox nl" data-nid="${esc(n.id)}" rows="8" style="margin-top:8px">${esc(n.x)}</textarea><div class="nact" style="color:var(--ac)"><button data-act="noteShareItem" data-id="${esc(n.id)}">${esc(tg("noteShare"))}</button><button data-act="noteDelete" data-id="${esc(n.id)}" style="color:var(--red)">${esc(t("noteDel"))}</button><button data-act="noteDone">${esc(tg("noteDone"))}</button></div>` : ""}</div>`; }).join("")}</div>` : `<div class="empty">${esc(tg("noNotes"))}</div>`);
 }
 
+function pushBlock() {
+  if (!pushConfigured(C)) return "";
+  const h = `<h2 class="sec" style="margin-left:0;margin-right:0">${esc(t("pushT"))}</h2>`;
+  if (!pushSupported()) return h + `<p class="mu">${esc(isIOS && !standalone() ? t("pushIos") : t("pushNo"))}</p>`;
+  const pp = pushPrefs(), on = !!(pp && pp.on) && Notification.permission === "granted";
+  const seg = (act, val) => `<span class="seg"><button class="${val ? "on" : ""}" data-act="${act}" data-v="1">${esc(t("on"))}</button><button class="${val ? "" : "on"}" data-act="${act}" data-v="0">${esc(t("off"))}</button></span>`;
+  if (!on) return h + `<div class="set"><span>${esc(t("pushAsk"))}</span><button class="pill" data-act="pushOn">${esc(t("pushTurn"))}</button></div>` + (Notification.permission === "denied" ? `<p class="mu">${esc(t("pushDenied"))}</p>` : "");
+  return h + `<div class="set"><span>${esc(t("pushNews"))}</span>${seg("pushNews", pp.news)}</div><div class="set"><span>${esc(t("pushEv"))}</span>${seg("pushEv", pp.events)}</div><p><button class="lnk2" data-act="pushOff">${esc(t("pushOff"))}</button></p>`;
+}
+const pushSync = (extra) => pushUpdate(C, { lang, ...(extra || {}) }).then(() => render(true));
+
 // ----- more / settings
 function viewMore() {
   const c = D.config.contactLinks || {}, a = D.config.app || {};
@@ -635,6 +653,7 @@ function viewMore() {
   <div class="set"><span>${esc(t("language"))}</span><span class="seg"><button class="${lang === "am" ? "on" : ""}" data-act="lang" data-v="am">አማርኛ</button><button class="${lang === "en" ? "on" : ""}" data-act="lang" data-v="en">English</button></span></div>
   <div class="set"><span>${esc(t("theme"))}</span><span class="seg">${["auto", "light", "dark"].map((k) => `<button class="${theme === k ? "on" : ""}" data-act="theme" data-v="${k}">${esc(t(k))}</button>`).join("")}</span></div>
   <div class="set"><span>${esc(t("textSize"))}</span><span class="seg"><button data-act="scale" data-v="-1">A−</button><button data-act="scale" data-v="1">A+</button></span></div>
+  ${pushBlock()}
   <h2 class="sec" style="margin-left:0;margin-right:0">${esc(t("contact"))}</h2>
   ${a.contactEmail ? `<a class="set" href="mailto:${esc(a.contactEmail)}"><span>${esc(t("email"))}</span><span class="mu">${esc(a.contactEmail)}</span></a>` : ""}
   ${linkSafe(a.donateUrl) ? `<a class="set" href="${esc(a.donateUrl)}" target="_blank" rel="noopener"><span>${esc(t("donate"))}</span><span>›</span></a>` : ""}
@@ -701,9 +720,13 @@ document.addEventListener("click", (e) => {
     case "cat": viewCtx.cat = v; render(true); break;
     case "book": location.hash = `#/bible/b/${el.dataset.b}`; break;
     case "bibleLang": { const r = viewCtx.read2; if (!r) break; const to = lang === "am" ? "en" : "am"; loadBible(to).then(() => { const idx = mapChapter(r.b, r.i, r.lg, effLang0(r.b, to)); lang = to; store.set("lang", lang); applyLook(); location.hash = `#/bible/r/${r.b}/${idx}/0/0/i`; render(false); }).catch(() => toast(t("bibleFail"))); break; }
-    case "lang": lang = v; store.set("lang", lang); applyLook(); render(true); break;
+    case "lang": lang = v; store.set("lang", lang); applyLook(); render(true); if (pushConfigured(C)) pushSync(); break;
     case "theme": theme = v; store.set("theme", theme); applyLook(); render(true); break;
     case "scale": scale = Math.min(1.35, Math.max(0.85, +(scale + 0.1 * +v).toFixed(2))); store.set("scale", scale); applyLook(); break;
+    case "pushOn": { el.disabled = true; pushEnable(C, { lang, news: true, events: true }).then((r) => { toast(r === "ok" ? t("pushOk") : r === "denied" ? t("pushDenied") : t("pushFail")); render(true); }); break; }
+    case "pushNews": pushSync({ news: v === "1" }); break;
+    case "pushEv": pushSync({ events: v === "1" }); break;
+    case "pushOff": pushOff(C).then(() => render(true)); break;
     case "hideBanner": store.set("hideBanner", true); render(true); break;
     case "dayPrev": shiftDay(-1); break;
     case "dayNext": shiftDay(1); break;
@@ -783,6 +806,7 @@ loadBooks().then(() => { if (["home", "readings", "bible", ""].includes(routeNam
 loadVotd().then(() => { if (routeName() === "home" || routeName() === "") render(true); });
 refreshData();
 if (configured) startAccount(C);
+if (configured && pushConfigured(C) && pushSupported() && pushPrefs()) setTimeout(() => pushSync(), 4000);   // keeps the phone subscribed (tokens can change)
 setTimeout(() => $("#splash").classList.add("gone"), 350);
 addEventListener("online", refreshData);
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
