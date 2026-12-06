@@ -576,7 +576,7 @@ function notesCard() {
 function viewSignIn() {
   const su = !!viewCtx.signup;
   return topBar(su ? t("signUp") : t("signIn"), "#/more") + `<form class="pad authf" data-form="auth" novalidate>
-  ${A.ready && !A.available ? `<div class="note">${esc(t("notCfg"))}</div>` : ""}
+  ${A.ready && !A.available ? `<div class="note">${esc(t("notCfg"))}${A.error ? `<br><small>${esc(A.error)}</small>` : ""}</div>` : ""}
   ${su ? `<input id="f_name" type="text" placeholder="${esc(t("fullName"))}" autocomplete="name">` : ""}
   <input id="f_email" type="email" placeholder="${esc(t("email"))}" autocomplete="email" inputmode="email" autocapitalize="off">
   <input id="f_pw" type="password" placeholder="${esc(t("password"))}" autocomplete="${su ? "new-password" : "current-password"}">
