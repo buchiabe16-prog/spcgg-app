@@ -1,4 +1,5 @@
 // ግቢ ጉባኤ · SPCGG web app (iPhone / any browser). No build step. Reads the same public Firestore content as the Android app.
+import { account as A, onAccount, startAccount, signUp, signIn, google, resetPassword, logout, saveProfile, isFav, toggleFav } from "./account.js";
 const C = window.SPCGG || {};
 const configured = C.projectId && !/^YOUR_/.test(C.projectId) && C.apiKey && !/^YOUR_/.test(C.apiKey);
 const $ = (s) => document.querySelector(s);
@@ -34,6 +35,18 @@ const T = {
     speed: "Speed", sleep: "Sleep timer", off: "Off", min: "min", sleepSet: "Pauses in", sleepOff: "Sleep timer off", shareLink: "Share",
     about: "About", aboutText: "Sermons, hymns, the Bible, daily readings and events for the students of St. Paul Medical Gibi Gubae, under Mahibere Kidusan.",
     sermonNone: "No sermons yet.", hymnNone: "No hymns yet.", cat_all: "All", cat_fasting: "Fasting", cat_feasts: "Feasts", cat_praise: "Praise", cat_mary: "St. Mary", cat_saints: "Saints", cat_other: "Other",
+    signIn: "Sign in", signUp: "Create account", email: "Email", password: "Password", fullName: "Full name", forgot: "Forgot password?", google: "Continue with Google", or: "or",
+    noAcct: "No account? Create one", haveAcct: "Have an account? Sign in", guest: "Guest", signInHint: "Sign in to save favorites and your profile",
+    errCred: "Wrong email or password", errExists: "This email already has an account", errWeak: "Password must be at least 6 characters", errNet: "No internet connection",
+    errGeneric: "Something went wrong. Try again", errEmail: "Enter a valid email", errName: "Enter your name", errPopup: "Google sign-in could not open here. Use email and password instead.",
+    notCfg: "Sign-in is not available right now.", resetSent: "Password reset email sent", setupT: "About you", status: "Status", dept: "Department", yearLbl: "Year of study", save: "Save",
+    st_student: "Student", st_graduate: "Graduate", dep_medicine: "Medicine", dep_nursing: "Nursing", yr_premed: "Premed", yr_pc1: "PC1", yr_pc2: "PC2", yr_c1: "C1", yr_c2: "C2", yr_intern: "Intern",
+    yr_y1: "Year 1", yr_y2: "Year 2", yr_y3: "Year 3", yr_y4: "Year 4", genderLbl: "Gender", g_male: "Male", g_female: "Female", edit: "Edit profile", out: "Sign out",
+    favs: "Favorites", noFavs: "No favorites yet. Tap the heart on a sermon or hymn.", favSign: "Sign in to save favorites.", cancel: "Cancel",
+    myNotes: "My notes", notesTitle: "My notes", notePrivate: "Private. Saved on this phone only. Nobody else can see it.", noteHint: "What spoke to you? What will you apply this week?",
+    noteWrite: "Write", noteOpen: "Open", noteTime: "+ Time", noteShare: "Share", noteDel: "Delete", noteDone: "Done", noteDelQ: "Delete this note?",
+    noNotes: "No notes yet. While you listen to a sermon, open the player and write in “My notes”.", notesIntro: "Your private notes. They stay on this phone only.",
+    hello: "Welcome", hello_m: "Welcome, brother", hello_f: "Welcome, sister", account: "Account", sermon: "Sermon", hymn: "Hymn",
     offline: "You are offline. Showing saved content.",
   },
   am: {
@@ -56,6 +69,21 @@ const T = {
     speed: "ፍጥነት", sleep: "የእንቅልፍ ሰዓት ቆጣሪ", off: "ጠፍቷል", min: "ደቂቃ", sleepSet: "ይቆማል በ", sleepOff: "ሰዓት ቆጣሪ ጠፍቷል", shareLink: "አጋራ",
     about: "ስለ መተግበሪያው", aboutText: "ለቅዱስ ጳውሎስ ሕክምና ግቢ ጉባኤ ተማሪዎች ስብከቶች፣ መዝሙሮች፣ መጽሐፍ ቅዱስ፣ የዕለት ንባባት እና ዝግጅቶች፤ በማኅበረ ቅዱሳን ሥር።",
     sermonNone: "ገና ስብከት የለም።", hymnNone: "ገና መዝሙር የለም።", cat_all: "ሁሉም", cat_fasting: "ጾም", cat_feasts: "በዓላት", cat_praise: "ምስጋና", cat_mary: "ድንግል ማርያም", cat_saints: "ቅዱሳን", cat_other: "ሌሎች",
+    signIn: "ግባ", signUp: "መለያ ክፈት", email: "ኢሜይል", password: "የይለፍ ቃል", fullName: "ሙሉ ስም", forgot: "የይለፍ ቃል ረስተዋል?", google: "በጎግል ቀጥል", or: "ወይም",
+    noAcct: "መለያ የለዎትም? ይመዝገቡ", haveAcct: "መለያ አለዎት? ይግቡ", guest: "እንግዳ", signInHint: "ተወዳጆችን እና መገለጫዎን ለማስቀመጥ ይግቡ",
+    errCred: "ኢሜይል ወይም የይለፍ ቃል ትክክል አይደለም", errExists: "ይህ ኢሜይል አስቀድሞ ተመዝግቧል", errWeak: "የይለፍ ቃል ቢያንስ 6 ቁምፊ መሆን አለበት", errNet: "የኢንተርኔት ግንኙነት የለም",
+    errGeneric: "የሆነ ችግር ተፈጥሯል። እንደገና ይሞክሩ", errEmail: "ትክክለኛ ኢሜይል ያስገቡ", errName: "ስምዎን ያስገቡ", errPopup: "ጎግል መግቢያ እዚህ መክፈት አልቻለም። በኢሜይል እና በይለፍ ቃል ይግቡ።",
+    notCfg: "መግባት አሁን አይሠራም።", resetSent: "የይለፍ ቃል ማስተካከያ ወደ ኢሜይልዎ ተልኳል", setupT: "ስለ እርስዎ", status: "ሁኔታ", dept: "ትምህርት ክፍል", yearLbl: "የትምህርት ዓመት", save: "አስቀምጥ",
+    st_student: "ተማሪ", st_graduate: "ምሩቅ", dep_medicine: "ሕክምና", dep_nursing: "ነርሲንግ", yr_premed: "ፕሪሜድ", yr_pc1: "PC1", yr_pc2: "PC2", yr_c1: "C1", yr_c2: "C2", yr_intern: "ኢንተርን",
+    yr_y1: "ዓመት 1", yr_y2: "ዓመት 2", yr_y3: "ዓመት 3", yr_y4: "ዓመት 4", genderLbl: "ፆታ", g_male: "ወንድ", g_female: "ሴት", edit: "መገለጫ አርትዕ", out: "ውጣ",
+    favs: "የተወደዱ", noFavs: "ገና ምንም ተወዳጅ የለም። በስብከት ወይም በመዝሙር ላይ ያለውን ልብ ይንኩ።", favSign: "ተወዳጆችን ለማስቀመጥ ይግቡ።", cancel: "ይቅር",
+    myNotes: "የእኔ ማስታወሻ", notesTitle: "የእኔ ማስታወሻዎች", notePrivate: "የግል ነው። በዚህ ስልክ ላይ ብቻ ይቀመጣል፤ ማንም አያየውም።",
+    noteHint: "ከስብከቱ ያገኙትን፣ የተሰማዎትን እና ለመተግበር ያሰቡትን ይጻፉ…", noteHint_m: "ከስብከቱ ያገኘኸውን፣ የተሰማህን እና ለመተግበር ያሰብከውን ጻፍ…", noteHint_f: "ከስብከቱ ያገኘሽውን፣ የተሰማሽን እና ለመተግበር ያሰብሽውን ጻፊ…",
+    noteWrite: "ይጻፉ", noteWrite_m: "ጻፍ", noteWrite_f: "ጻፊ", noteOpen: "ይመልከቱ", noteOpen_m: "ተመልከት", noteOpen_f: "ተመልከቺ",
+    noteTime: "+ ሰዓት", noteShare: "ያጋሩ", noteShare_m: "አጋራ", noteShare_f: "አጋሪ", noteDel: "ሰርዝ", noteDone: "ዝጉ", noteDone_m: "ዝጋ", noteDone_f: "ዝጊ", noteDelQ: "ማስታወሻውን ልሰረዝ?",
+    noNotes: "ገና ማስታወሻ የለም። ስብከት ሲሰሙ ከማጫወቻው ውስጥ «የእኔ ማስታወሻ» ላይ ይጻፉ።", noNotes_m: "ገና ማስታወሻ የለም። ስብከት ስትሰማ ከማጫወቻው ውስጥ «የእኔ ማስታወሻ» ላይ ጻፍ።", noNotes_f: "ገና ማስታወሻ የለም። ስብከት ስትሰሚ ከማጫወቻው ውስጥ «የእኔ ማስታወሻ» ላይ ጻፊ።",
+    notesIntro: "የግል ማስታወሻዎችዎ በዚህ ስልክ ላይ ብቻ ይቀመጣሉ።", notesIntro_m: "የግል ማስታወሻዎችህ በዚህ ስልክ ላይ ብቻ ይቀመጣሉ።", notesIntro_f: "የግል ማስታወሻዎችሽ በዚህ ስልክ ላይ ብቻ ይቀመጣሉ።",
+    hello: "ሰላም", hello_m: "ሰላም ወንድሜ", hello_f: "ሰላም እህቴ", account: "መለያ", sermon: "ስብከት", hymn: "መዝሙር",
     offline: "ከመስመር ውጭ ነዎት። የተቀመጠ ይዘት ይታያል።",
   },
 };
@@ -63,6 +91,8 @@ let lang = store.get("lang", "am"); if (lang !== "am" && lang !== "en") lang = "
 let theme = store.get("theme", "auto");
 let scale = store.get("scale", 1);
 const t = (k) => T[lang][k] ?? T.en[k] ?? k;
+const gender = () => (A.profile && A.profile.gender) || "";
+const tg = (k) => { const g = gender(); const s = g === "male" ? "_m" : g === "female" ? "_f" : ""; return (s && T[lang][k + s]) || t(k); };   // wording by the member's gender
 const pick = (o, base) => (lang === "en" ? o[base + "En"] || o[base + "Am"] : o[base + "Am"] || o[base + "En"]) || "";
 
 function applyLook() {
@@ -322,6 +352,25 @@ function updatePlayerUi(timeOnly) {
   $("#slp").textContent = P.sleepMin ? `${t("sleep")}: ${P.sleepMin} ${t("min")}` : t("sleep");
 }
 
+// ------------------------------------------------------------------ private notes (this phone only)
+const notesAll = () => store.get("notes", {});
+const getNote = (id) => notesAll()[id] || { x: "" };
+function saveNote(id, title, text) {
+  const all = notesAll();
+  if (!text.trim()) delete all[id]; else if (!all[id] || all[id].x !== text) all[id] = { t: title, x: text, d: Date.now() };
+  store.set("notes", all);
+}
+let noteTimer;
+const noteLater = (id, title, text) => { clearTimeout(noteTimer); noteTimer = setTimeout(() => saveNote(id, title, text), 700); };
+addEventListener("pagehide", () => { const ta = document.querySelector("#nt"); if (ta && P.item) saveNote(P.item.id, P.item.title, ta.value); });
+const heart = (type, id) => `<button class="heart ${isFav(type, id) ? "on" : ""}" data-act="fav" data-type="${type}" data-id="${esc(id)}" aria-label="Favorite">${isFav(type, id) ? "♥" : "♡"}</button>`;
+const firstName = () => ((A.profile && A.profile.name) || (A.user && A.user.displayName) || "").trim().split(/\s+/)[0];
+const YEARS = { medicine: ["premed", "pc1", "pc2", "c1", "c2", "intern"], nursing: ["y1", "y2", "y3", "y4"] };
+const profileComplete = (p) => !!p && !!(p.name || "").trim() && (p.status === "graduate" || (p.status === "student" && !!p.department && (YEARS[p.department] || []).includes(p.year)));
+const profileSummary = (p) => !p ? "" : [p.status && t("st_" + p.status), p.status === "student" && p.department && t("dep_" + p.department), p.status === "student" && p.year && t("yr_" + p.year)].filter(Boolean).join(" · ");
+const AV = { male: "M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0z M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1", female: "M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0z M8 11v4 M16 11v4 M9.5 14h5l3.5 7H6z" };
+const avatar = () => svg(AV[gender()] || I.more, 'style="width:34px;height:34px"');
+
 // ------------------------------------------------------------------ small helpers
 let toastT;
 function toast(msg) { const e = $("#toast"); e.textContent = msg; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 2200); }
@@ -351,7 +400,7 @@ function viewHome() {
   const banner = isIOS && !standalone() && !store.get("hideBanner", false) ? `<div class="banner"><span>${esc(t("installBanner"))}</span><button data-act="hideBanner">${esc(t("dismiss"))}</button></div>` : "";
   setTimeout(async () => { const r = await loadReading(m, d); const el = $("#todayGospel"); if (el) el.innerHTML = r && r.gospel ? `<div class="k">${esc(t("readToday"))} · ${MONTHS[lang][m - 1]} ${d}</div><div class="v serif">${esc(r.gospel)}</div><a href="#/readings">${esc(t("allReadings"))}</a>` : `<div class="k">${esc(t("readings").toUpperCase())} · ${MONTHS[lang][m - 1]} ${d}</div><a href="#/readings">${esc(t("openReadings"))}</a>`; }, 0);
   return `
-  <div class="head"><img src="icons/icon-192.png" alt=""><div><small>${esc(t("under"))}</small><b class="serif">${esc(t("name"))}</b></div></div><div class="flag"></div>
+  <div class="head"><img src="icons/icon-192.png" alt=""><div>${A.user && firstName() ? `<small style="color:var(--ac);font-weight:700">${esc(tg("hello"))} ${esc(firstName())}</small>` : ""}<small>${esc(t("under"))}</small><b class="serif">${esc(t("name"))}</b></div></div><div class="flag"></div>
   ${configured ? "" : `<div class="note">${esc(t("setup"))}</div>`}
   ${offline ? `<div class="note" style="background:rgba(233,182,58,.12);border-color:rgba(233,182,58,.5)">${esc(t("offline"))}</div>` : ""}
   ${banner}
@@ -374,7 +423,7 @@ function eventRow(e) {
 const teachingsSorted = () => published(D.teachings).sort((a, b) => (b.ts || 0) - (a.ts || 0));
 function sermonItem(x) { return { id: "t_" + x.id, title: pick(x, "title"), sub: pick(x, "speaker"), url: linkSafe(x.audioUrl), key: x.audioKey || x.id, chunks: x.audioChunks | 0 }; }
 function sermonRow(x) {
-  return `<button class="item row" data-act="playSermon" data-id="${esc(x.id)}"><span class="play">${PLAY}</span><span style="flex:1;min-width:0"><b>${esc(pick(x, "title"))}</b><span class="s">${esc(pick(x, "speaker"))}${x.duration ? " · " + esc(x.duration) : ""}</span></span></button>`;
+  return `<div class="item row"><button class="row" data-act="playSermon" data-id="${esc(x.id)}" style="flex:1;min-width:0"><span class="play">${PLAY}</span><span style="flex:1;min-width:0"><b>${esc(pick(x, "title"))}</b><span class="s">${esc(pick(x, "speaker"))}${x.duration ? " · " + esc(x.duration) : ""}</span></span></button>${heart("sermon", x.id)}</div>`;
 }
 function viewSermons() {
   const q = (viewCtx.q || "").toLowerCase();
@@ -391,14 +440,14 @@ function viewHymns() {
   <div class="list" id="results">${list.map(hymnRow).join("") || `<div class="empty">${esc(t("hymnNone"))}</div>`}</div>`;
 }
 const hymnTitle = (h) => pick(h, "title") || "—";
-function hymnRow(h) { return `<a class="item" href="#/hymn/${esc(h.id)}" style="text-decoration:none;color:inherit;display:block"><b>${esc(hymnTitle(h))}</b><span class="s">${esc(t("cat_" + (h.category || "other")))}</span></a>`; }
+function hymnRow(h) { return `<div class="item row"><a href="#/hymn/${esc(h.id)}" style="text-decoration:none;color:inherit;display:block;flex:1;min-width:0"><b>${esc(hymnTitle(h))}</b><span class="s">${esc(t("cat_" + (h.category || "other")))}</span></a>${heart("hymn", h.id)}</div>`; }
 function viewHymn(id) {
   const h = D.hymns.find((x) => x.id === id);
   if (!h) return topBar(t("hymns"), "#/hymns") + `<div class="empty">${esc(t("noContent"))}</div>`;
   const lyr = (lang === "en" ? h.lyricsEn || h.lyricsAm : h.lyricsAm || h.lyricsEn) || "";
   const hasAudio = !!linkSafe(h.audioUrl) || (h.audioChunks | 0) > 0;
   return topBar(hymnTitle(h), "#/hymns") + `<div class="pad"><div class="row" style="justify-content:space-between;margin:4px 0 12px"><span class="mu" style="font-weight:700">${esc(t("cat_" + (h.category || "other")))}</span>
-  ${hasAudio ? `<button class="play" style="width:48px;height:48px" data-act="playHymn" data-id="${esc(h.id)}" aria-label="Play">${PLAY}</button>` : ""}</div>
+  <span style="display:flex;gap:8px;align-items:center">${heart("hymn", h.id)}${hasAudio ? `<button class="play" style="width:48px;height:48px" data-act="playHymn" data-id="${esc(h.id)}" aria-label="Play">${PLAY}</button>` : ""}</span></div>
   ${lyr ? `<div class="serif" style="white-space:pre-wrap;font-size:1.1rem;line-height:1.75">${esc(lyr)}</div><p><button class="pill" data-act="shareHymn" data-id="${esc(h.id)}">${esc(t("share"))}</button></p>` : `<div class="mu">${esc(t("noLyrics"))}</div>`}</div>`;
 }
 function viewEvents() {
@@ -512,14 +561,77 @@ function viewPlayer() {
   <input id="seek" type="range" min="0" max="100" value="0" step="1" aria-label="Seek"><div class="times"><span id="tcur">0:00</span><span id="tdur"></span></div>
   <div class="busy" id="busy"></div>
   <div class="ctl"><button class="sk" data-act="back15">−15</button><button class="big" id="bigplay" data-act="toggle" aria-label="Play/Pause">${PLAY}</button><button class="sk" data-act="fwd15">+15</button></div>
-  <div class="acts"><button id="spd" data-act="speed"></button><button id="slp" data-act="sleep"></button><button data-act="sharePlayer">${esc(t("shareLink"))}</button></div></div>`;
+  <div class="acts"><button id="spd" data-act="speed"></button><button id="slp" data-act="sleep"></button><button data-act="sharePlayer">${esc(t("shareLink"))}</button></div>
+  ${P.item.id.startsWith("t_") ? notesCard() : ""}</div>`;
+}
+
+function notesCard() {
+  const id = P.item.id, n = getNote(id), has = !!n.x.trim();
+  const open = viewCtx.noteOpen === undefined ? has : viewCtx.noteOpen;
+  return `<div class="notecard"><button class="nhead" data-act="noteToggle"><b>✎ ${esc(t("myNotes"))}</b><span>${open ? "▲" : esc(has ? tg("noteOpen") : tg("noteWrite"))}</span></button>
+  ${open ? `<small>${esc(t("notePrivate"))}</small><textarea id="nt" class="notebox" rows="6" placeholder="${esc(tg("noteHint"))}">${esc(n.x)}</textarea><div class="nact"><button data-act="noteTime">${esc(t("noteTime"))}</button><button data-act="noteShare">${esc(tg("noteShare"))}</button></div>` : ""}</div>`;
+}
+
+// ----- sign in / profile / favorites / my notes
+function viewSignIn() {
+  const su = !!viewCtx.signup;
+  return topBar(su ? t("signUp") : t("signIn"), "#/more") + `<form class="pad authf" data-form="auth" novalidate>
+  ${A.ready && !A.available ? `<div class="note">${esc(t("notCfg"))}</div>` : ""}
+  ${su ? `<input id="f_name" type="text" placeholder="${esc(t("fullName"))}" autocomplete="name">` : ""}
+  <input id="f_email" type="email" placeholder="${esc(t("email"))}" autocomplete="email" inputmode="email" autocapitalize="off">
+  <input id="f_pw" type="password" placeholder="${esc(t("password"))}" autocomplete="${su ? "new-password" : "current-password"}">
+  <div class="err" id="f_msg" role="alert">${viewCtx.authMsg ? esc(t(viewCtx.authMsg)) : ""}</div>
+  <button class="btnp" type="submit" id="f_go">${esc(su ? t("signUp") : t("signIn"))}</button>
+  ${su ? "" : `<button type="button" class="lnk" data-act="forgot">${esc(t("forgot"))}</button>`}
+  <div class="or"><span>${esc(t("or"))}</span></div>
+  <button type="button" class="btng" data-act="google"><b style="color:#4285F4;font-size:1.2rem">G</b> ${esc(t("google"))}</button>
+  <button type="button" class="lnk c" data-act="toggleSignup">${esc(su ? t("haveAcct") : t("noAcct"))}</button></form>`;
+}
+function viewSetup() {
+  if (!A.user) return viewSignIn();
+  const p = A.profile || {};
+  const d = viewCtx.draft || (viewCtx.draft = { name: p.name || A.user.displayName || "", gender: p.gender || "", status: p.status || "", department: p.department || "", year: p.year || "" });
+  const chips = (f, list, label) => list.map((v) => `<button class="chip ${d[f] === v ? "on" : ""}" data-act="pick" data-f="${f}" data-v="${v}">${esc(t(label + v))}</button>`).join("");
+  return topBar(t("setupT"), "#/more") + `<div class="pad authf">
+  <label class="mu">${esc(t("fullName"))}</label><input id="s_name" type="text" value="${esc(d.name)}" autocomplete="name">
+  <label class="mu">${esc(t("genderLbl"))}</label><div class="chiprow">${chips("gender", ["male", "female"], "g_")}</div>
+  <label class="mu">${esc(t("status"))}</label><div class="chiprow">${chips("status", ["student", "graduate"], "st_")}</div>
+  ${d.status === "student" ? `<label class="mu">${esc(t("dept"))}</label><div class="chiprow">${chips("department", ["medicine", "nursing"], "dep_")}</div>` : ""}
+  ${d.status === "student" && d.department ? `<label class="mu">${esc(t("yearLbl"))}</label><div class="chiprow">${chips("year", YEARS[d.department], "yr_")}</div>` : ""}
+  <button class="btnp" id="s_save" data-act="saveProfile" ${profileComplete(d) ? "" : "disabled"}>${esc(t("save"))}</button></div>`;
+}
+function viewFavorites() {
+  const head = topBar(t("favs"), "#/more");
+  if (!A.user) return head + `<div class="empty">${esc(t("favSign"))}<p><a class="pill" href="#/signin" style="text-decoration:none;color:inherit">${esc(t("signIn"))}</a></p></div>`;
+  if (!A.favs.length) return head + `<div class="empty">${esc(t("noFavs"))}</div>`;
+  const ttl = (f) => (lang === "en" ? f.titleEn || f.titleAm : f.titleAm || f.titleEn) || "—";
+  const sub = (f) => (lang === "en" ? f.subEn || f.subAm : f.subAm || f.subEn) || "";
+  return head + `<div class="list">${A.favs.map((f) => {
+    const link = f.type === "hymn" ? `href="#/hymn/${esc(f.itemId)}"` : "";
+    const inner = `<b>${esc(ttl(f))}</b><span class="s">${esc(sub(f) || t(f.type))}</span>`;
+    const body = f.type === "sermon" ? `<button class="row" data-act="playSermon" data-id="${esc(f.itemId)}" style="flex:1;min-width:0;display:block;text-align:left">${inner}</button>` : `<a ${link} style="text-decoration:none;color:inherit;display:block;flex:1;min-width:0">${inner}</a>`;
+    return `<div class="item row">${body}${f.type === "hymn" || f.type === "sermon" ? heart(f.type, f.itemId) : ""}</div>`;
+  }).join("")}</div>`;
+}
+function viewNotes() {
+  const all = Object.entries(notesAll()).map(([id, n]) => ({ id, ...n })).sort((a, b) => (b.d || 0) - (a.d || 0));
+  const df = new Intl.DateTimeFormat(lang === "am" ? "am-ET" : "en", { dateStyle: "medium" });
+  return topBar(t("notesTitle"), "#/more") + `<p class="pad mu" style="margin:0 0 8px;font-size:.85rem">${esc(tg("notesIntro"))}</p>` +
+    (all.length ? `<div class="list">${all.map((n) => { const open = viewCtx.noteId === n.id; return `<div class="item"><button style="display:block;width:100%;text-align:left" data-act="noteOpenItem" data-id="${esc(n.id)}"><b>${esc(n.t || t("sermon"))}</b><span class="s">${esc(df.format(new Date(n.d || Date.now())))}</span>${open ? "" : `<div class="mu" style="font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(n.x)}</div>`}</button>
+      ${open ? `<textarea class="notebox nl" data-nid="${esc(n.id)}" rows="8" style="margin-top:8px">${esc(n.x)}</textarea><div class="nact" style="color:var(--ac)"><button data-act="noteShareItem" data-id="${esc(n.id)}">${esc(tg("noteShare"))}</button><button data-act="noteDelete" data-id="${esc(n.id)}" style="color:var(--red)">${esc(t("noteDel"))}</button><button data-act="noteDone">${esc(tg("noteDone"))}</button></div>` : ""}</div>`; }).join("")}</div>` : `<div class="empty">${esc(tg("noNotes"))}</div>`);
 }
 
 // ----- more / settings
 function viewMore() {
   const c = D.config.contactLinks || {}, a = D.config.app || {};
   const links = [["instagram", c.instagram], ["telegram", c.telegram], ["youtube", c.youtube]].filter(([, u]) => linkSafe(u));
-  return `<h1 class="title">${esc(t("settings"))}</h1><div class="pad">
+  const u = A.user;
+  const card = u ? `<div class="hero" style="margin:0 0 14px"><div class="row" style="gap:14px"><div class="avatar">${avatar()}</div><div><b class="serif" style="font-size:1.15rem">${esc((A.profile && A.profile.name) || u.displayName || u.email || "")}</b><div class="r" style="color:var(--soft);font-size:.85rem">${esc(profileSummary(A.profile) || u.email || "")}</div></div></div>
+      <p style="margin:14px 0 0;display:flex;gap:18px"><a href="#/setup" class="lnk2">${esc(t("edit"))}</a><button class="lnk2" data-act="logout">${esc(t("out"))}</button></p></div>`
+    : `<div class="hero" style="margin:0 0 14px"><div class="row" style="gap:14px"><div class="avatar">${avatar()}</div><div><b class="serif" style="font-size:1.1rem">${esc(t("guest"))}</b><div style="color:var(--soft);font-size:.85rem">${esc(t("signInHint"))}</div></div></div><p style="margin:14px 0 0"><a href="#/signin" class="lnk2">${esc(t("signIn"))} ›</a></p></div>`;
+  return `<h1 class="title">${esc(t("settings"))}</h1><div class="pad">${card}
+  <a class="set" href="#/favorites"><span>♥ ${esc(t("favs"))}</span><span>›</span></a>
+  <a class="set" href="#/notes"><span>✎ ${esc(t("notesTitle"))}</span><span>›</span></a>
   <div class="set"><span>${esc(t("language"))}</span><span class="seg"><button class="${lang === "am" ? "on" : ""}" data-act="lang" data-v="am">አማርኛ</button><button class="${lang === "en" ? "on" : ""}" data-act="lang" data-v="en">English</button></span></div>
   <div class="set"><span>${esc(t("theme"))}</span><span class="seg">${["auto", "light", "dark"].map((k) => `<button class="${theme === k ? "on" : ""}" data-act="theme" data-v="${k}">${esc(t(k))}</button>`).join("")}</span></div>
   <div class="set"><span>${esc(t("textSize"))}</span><span class="seg"><button data-act="scale" data-v="-1">A−</button><button data-act="scale" data-v="1">A+</button></span></div>
@@ -534,7 +646,7 @@ function viewMore() {
 
 // ------------------------------------------------------------------ router
 function renderTabs() {
-  const r = routeName(); const cur = { home: "home", sermons: "sermons", player: "sermons", hymns: "hymns", hymn: "hymns", bible: "bible", events: "events", more: "more", readings: "home" }[r] || "home";
+  const r = routeName(); const cur = { home: "home", sermons: "sermons", player: "sermons", hymns: "hymns", hymn: "hymns", bible: "bible", events: "events", more: "more", signin: "more", setup: "more", favorites: "more", notes: "more", readings: "home" }[r] || "home";
   $("#tabs").innerHTML = ["home", "sermons", "hymns", "bible", "events", "more"].map((k) => `<a href="#/${k}" class="${cur === k ? "on" : ""}" ${cur === k ? 'aria-current="page"' : ""}>${svg(I[k])}<span>${esc(t(k))}</span></a>`).join("");
 }
 function render(keepScroll) {
@@ -549,6 +661,10 @@ function render(keepScroll) {
     case "hymn": html = viewHymn(decodeURIComponent(parts[1] || "")); break;
     case "events": html = viewEvents(); break;
     case "more": html = viewMore(); break;
+    case "signin": html = viewSignIn(); break;
+    case "setup": html = viewSetup(); break;
+    case "favorites": html = viewFavorites(); break;
+    case "notes": html = viewNotes(); break;
     case "readings": html = viewReadings(+parts[1] || 0, +parts[2] || 0); break;
     case "player": html = viewPlayer(); break;
     case "bible":
@@ -563,7 +679,7 @@ function render(keepScroll) {
   renderTabs(); updateMini(); selBar();
   if (keepScroll) window.scrollTo(0, y); else if (name !== "bible") window.scrollTo(0, 0);
 }
-addEventListener("hashchange", () => { if (routeName() === "player" && !P.from) P.from = "sermons"; render(false); });
+addEventListener("hashchange", () => { if (routeName() === "player" && !P.from) P.from = "sermons"; if (routeName() === "signin" && viewCtx.last !== "signin") { viewCtx.signup = false; viewCtx.authMsg = ""; } render(false); });
 
 // ------------------------------------------------------------------ events (delegated)
 document.addEventListener("click", (e) => {
@@ -592,6 +708,29 @@ document.addEventListener("click", (e) => {
     case "dayPrev": shiftDay(-1); break;
     case "dayNext": shiftDay(1); break;
     case "dayToday": location.hash = "#/readings"; break;
+    case "fav": {
+      const type = el.dataset.type;
+      const src = type === "sermon" ? D.teachings.find((x) => x.id === id) : D.hymns.find((x) => x.id === id);
+      const cat = src && type === "hymn" ? (src.category || "other") : "";
+      const ok = type === "sermon"
+        ? toggleFav("sermon", id, src?.titleAm || "", src?.titleEn || "", src?.speakerAm || "", src?.speakerEn || "")
+        : toggleFav("hymn", id, src?.titleAm || src?.titleEn || "", src?.titleEn || src?.titleAm || "", cat ? T.am["cat_" + cat] : "", cat ? T.en["cat_" + cat] : "");
+      if (!ok) { toast(t("favSign")); location.hash = "#/signin"; }
+      break;
+    }
+    case "pick": { const d = viewCtx.draft; if (!d) break; d[el.dataset.f] = v; if (el.dataset.f === "status" && v === "graduate") { d.department = ""; d.year = ""; } if (el.dataset.f === "department") d.year = ""; render(true); break; }
+    case "saveProfile": { const d = viewCtx.draft; if (!d || !profileComplete(d)) break; saveProfile(d).then(() => { viewCtx.draft = null; location.hash = "#/more"; }); break; }
+    case "toggleSignup": viewCtx.signup = !viewCtx.signup; viewCtx.authMsg = ""; render(false); break;
+    case "forgot": { const em = ($("#f_email")?.value || "").trim(); const msg = $("#f_msg"); if (!/.+@.+\..+/.test(em)) { msg.textContent = t("errEmail"); break; } resetPassword(em).then((r) => { msg.textContent = r.err ? t(r.err) : t("resetSent"); }); break; }
+    case "google": google().then((r) => { if (r.err) { viewCtx.authMsg = r.err; const m = $("#f_msg"); if (m) m.textContent = t(r.err); } }); break;
+    case "logout": logout().then(() => { toast(t("out")); render(true); }); break;
+    case "noteToggle": { const ta = $("#nt"); if (ta && P.item) saveNote(P.item.id, P.item.title, ta.value); const cur = viewCtx.noteOpen === undefined ? !!getNote(P.item.id).x.trim() : viewCtx.noteOpen; viewCtx.noteOpen = !cur; render(true); break; }
+    case "noteTime": { const ta = $("#nt"); if (!ta) break; const base = ta.value === "" || ta.value.endsWith("\n") ? ta.value : ta.value + "\n"; ta.value = base + "[" + fmt(au.currentTime) + "] "; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); saveNote(P.item.id, P.item.title, ta.value); break; }
+    case "noteShare": { const ta = $("#nt"); if (ta && ta.value.trim()) shareText(P.item.title + "\n\n" + ta.value, P.item.title); break; }
+    case "noteOpenItem": viewCtx.noteId = viewCtx.noteId === id ? null : id; render(true); break;
+    case "noteShareItem": { const n = notesAll()[id]; if (n) shareText((n.t ? n.t + "\n\n" : "") + n.x, n.t || ""); break; }
+    case "noteDelete": if (confirm(t("noteDelQ"))) { saveNote(id, "", ""); viewCtx.noteId = null; render(true); } break;
+    case "noteDone": viewCtx.noteId = null; render(true); break;
     case "selCopy": copyText(selText()); break;
     case "selShare": shareText(selText(), "ግቢ ጉባኤ"); break;
     case "selClear": sel.clear(); document.querySelectorAll(".verses p.sel").forEach((p) => p.classList.remove("sel")); selBar(); break;
@@ -604,11 +743,37 @@ document.addEventListener("input", (e) => {
     if (name === "hymns") { const l = published(D.hymns).sort((a, b) => (b.ts || 0) - (a.ts || 0)).filter((h) => (!viewCtx.cat || (h.category || "other") === viewCtx.cat) && (!q || (h.titleAm + " " + h.titleEn + " " + h.lyricsAm + " " + h.lyricsEn).toLowerCase().includes(q))); out.innerHTML = l.map(hymnRow).join("") || `<div class="empty">${esc(t("hymnNone"))}</div>`; }
   }
   if (e.target.id === "bq" && e.target.value.trim().length < 2) { const o = $("#bresults"), bb = $("#bbooks"); if (o) o.innerHTML = ""; if (bb) bb.hidden = false; }
+  if (e.target.id === "nt" && P.item) noteLater(P.item.id, P.item.title, e.target.value);
+  if (e.target.classList && e.target.classList.contains("nl")) { const nid = e.target.dataset.nid, old = notesAll()[nid]; noteLater(nid, old ? old.t : "", e.target.value); }
+  if (e.target.id === "s_name" && viewCtx.draft) { viewCtx.draft.name = e.target.value; const b = $("#s_save"); if (b) b.disabled = !profileComplete(viewCtx.draft); }
   if (e.target.id === "seek") { P.dragging = true; $("#tcur").textContent = fmt(+e.target.value); }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "seek") { au.currentTime = +e.target.value; P.dragging = false; } });
 document.addEventListener("keydown", (e) => {
   if (e.target.id === "bq" && e.key === "Enter") { e.preventDefault(); bibleSearch(e.target.value); e.target.blur(); }
+});
+
+document.addEventListener("submit", async (e) => {
+  if (!e.target.matches || !e.target.matches('[data-form="auth"]')) return;
+  e.preventDefault();
+  const su = !!viewCtx.signup, name = $("#f_name") ? $("#f_name").value : "", email = $("#f_email").value.trim(), pw = $("#f_pw").value;
+  const show = (k) => { viewCtx.authMsg = k; $("#f_msg").textContent = k ? t(k) : ""; };
+  if (su && !name.trim()) return show("errName");
+  if (!/.+@.+\..+/.test(email)) return show("errEmail");
+  if (pw.length < 6) return show("errWeak");
+  show("");
+  const btn = $("#f_go"); btn.disabled = true; btn.textContent = "…";
+  const r = su ? await signUp(name, email, pw) : await signIn(email, pw);
+  const b2 = $("#f_go"); if (b2) { b2.disabled = false; b2.textContent = su ? t("signUp") : t("signIn"); }
+  if (r.err) show(r.err);
+});
+onAccount(() => {
+  const r = routeName();
+  if (A.user && A.profileLoaded) {
+    if (r === "signin") { location.hash = profileComplete(A.profile) ? "#/more" : "#/setup"; return; }
+    if (!profileComplete(A.profile) && !viewCtx.prompted && r !== "setup") { viewCtx.prompted = true; location.hash = "#/setup"; return; }
+  }
+  if (["home", "more", "favorites", "sermons", "hymns", "hymn", "notes"].includes(r) && !document.activeElement?.matches?.("textarea,input")) render(true);
 });
 
 // ------------------------------------------------------------------ start
@@ -617,6 +782,7 @@ render(false);
 loadBooks().then(() => { if (["home", "readings", "bible", ""].includes(routeName()) && !location.hash.includes("/r/")) render(true); });
 loadVotd().then(() => { if (routeName() === "home" || routeName() === "") render(true); });
 refreshData();
+if (configured) startAccount(C);
 setTimeout(() => $("#splash").classList.add("gone"), 350);
 addEventListener("online", refreshData);
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
