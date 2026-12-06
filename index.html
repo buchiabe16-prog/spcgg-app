@@ -32,6 +32,10 @@ h1{font-family:"Noto Serif Ethiopic",Georgia,serif;font-size:30px;line-height:1.
 .meta{color:var(--soft);font-size:13px;margin-top:10px;min-height:1.4em}
 .desk{display:none;margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:center}
 .is-desktop .desk{display:block}
+.webbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:14px;border-radius:18px;border:2px solid var(--gold);color:var(--gold);font-weight:700;font-size:17px;text-decoration:none}
+.is-ios #dlBtn,.is-ios #meta,.is-ios .desk,.is-ios .alt,.is-ios .ol-android{display:none}
+.is-ios .webbtn{background:var(--gold);color:var(--deep);font-size:20px;min-height:64px;margin-top:0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ol-ios{display:none}.is-ios .ol-ios{display:block}
 .is-desktop .btn{background:transparent;color:var(--gold);border:2px solid var(--gold);box-shadow:none;font-size:17px}
 h2{font-family:"Noto Serif Ethiopic",Georgia,serif;font-size:20px;margin:34px 0 12px}
 ol{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:10px}
@@ -72,17 +76,23 @@ footer{margin-top:34px;text-align:center;color:var(--soft);font-size:12.5px;opac
       <span data-t="download">Download for Android</span>
     </a>
     <div class="meta" id="meta"></div>
-    <div class="meta"><a href="https://github.com/buchiabe16-prog/spcgg-app/releases/latest/download/SPCGG.apk" style="color:var(--soft)" data-t="alt">Download not working? Use the backup link</a></div>
+    <a class="webbtn" id="webBtn" href="https://buchiabe16-prog.github.io/spcgg-app/app/"><span data-t="web">iPhone? Open the web app</span></a>
+    <div class="meta alt"><a href="https://github.com/buchiabe16-prog/spcgg-app/releases/latest/download/SPCGG.apk" style="color:var(--soft)" data-t="alt">Download not working? Use the backup link</a></div>
     <div class="desk" data-t="desk">You are on a computer. Open this page on your Android phone, or scan the code below.</div>
   </div>
 
   <h2 data-t="howT">How to install</h2>
-  <ol>
+  <ol class="ol-android">
     <li><div><b data-t="s1">Tap “Download”</b><span data-t="s1d">If your browser asks, tap “Download” or “OK” to keep the file.</span></div></li>
     <li><div><b data-t="s2">Open the file</b><span data-t="s2d">Tap the notification “SPCGG.apk”, or open it from your Downloads. If Android says it can’t install from this source, tap “Settings” and switch on “Allow from this source”, then go back.</span></div></li>
     <li><div><b data-t="s3">Tap “Install”</b><span data-t="s3d">If a “Play Protect” warning appears, tap “More details” and then “Install anyway”. Then tap “Open”.</span></div></li>
   </ol>
 
+  <ol class="ol-ios">
+    <li><div><b data-t="i1">Open this page in Safari</b><span data-t="i1d">Tap “Open the web app”. It must be Safari, not another browser.</span></div></li>
+    <li><div><b data-t="i2">Tap the Share button</b><span data-t="i2d">The square with an arrow, at the bottom of the screen.</span></div></li>
+    <li><div><b data-t="i3">Tap “Add to Home Screen”</b><span data-t="i3d">Then tap “Add”. Open the app from the new icon on your Home Screen. For notifications you need iOS 16.4 or newer.</span></div></li>
+  </ol>
   <h2 data-t="shareT">Share with a friend</h2>
   <div class="qr">
     <div id="qr"></div>
@@ -93,7 +103,7 @@ footer{margin-top:34px;text-align:center;color:var(--soft);font-size:12.5px;opac
   <details><summary data-t="q1">Why the warning when I install?</summary><p data-t="a1">The app is shared directly and not through the Play Store, so Android shows a standard caution for every app installed this way. Tap “Install anyway”.</p></details>
   <details><summary data-t="q2">Is it free?</summary><p data-t="a2">Yes. The app is free.</p></details>
   <details><summary data-t="q3">How do I update?</summary><p data-t="a3">The app tells you when a new version is ready. Tap “Update”, then install the downloaded file the same way. Your sign-in and saved items stay.</p></details>
-  <details><summary data-t="q4">iPhone?</summary><p data-t="a4">Not yet. This version is for Android phones only.</p></details>
+  <details><summary data-t="q4">iPhone?</summary><p data-t="a4">Yes. Open the web app in Safari, tap Share, then “Add to Home Screen”. It works like an app.</p></details>
 
   <footer data-t="foot">ግቢ ጉባኤ · Under Mahibere Kidusan</footer>
 </div>
@@ -111,7 +121,8 @@ footer{margin-top:34px;text-align:center;color:var(--soft);font-size:12.5px;opac
       q1:"Why the warning when I install?",a1:"The app is shared directly and not through the Play Store, so Android shows a standard caution for every app installed this way. Tap “Install anyway”.",
       q2:"Is it free?",a2:"Yes. The app is free.",
       q3:"How do I update?",a3:"The app tells you when a new version is ready. Tap “Update”, then install the downloaded file the same way. Your sign-in and saved items stay.",
-      q4:"iPhone?",a4:"Not yet. This version is for Android phones only.",
+      q4:"iPhone?",a4:"Yes. Open the web app in Safari, tap Share, then “Add to Home Screen”. It works like an app.",
+      web:"iPhone? Open the web app",i1:"Open this page in Safari",i1d:"Tap “Open the web app”. It must be Safari, not another browser.",i2:"Tap the Share button",i2d:"The square with an arrow, at the bottom of the screen.",i3:"Tap “Add to Home Screen”",i3d:"Then tap “Add”. Open the app from the new icon on your Home Screen. For notifications you need iOS 16.4 or newer.",
       foot:"ግቢ ጉባኤ · Under Mahibere Kidusan",ver:"Version "},
     am:{under:"በማኅበረ ቅዱሳን ሥር",lead:"ስብከቶች፣ መዝሙሮች፣ መጽሐፍ ቅዱስ፣ የዕለት ንባብ እና ዝግጅቶች ሁሉም በአንድ መተግበሪያ በስልክዎ።",download:"ለአንድሮይድ ያውርዱ",alt:"አይወርድም? የመጠባበቂያውን ሊንክ ይጠቀሙ",
       desk:"አሁን በኮምፒውተር ላይ ነዎት። ይህንን ገጽ በአንድሮይድ ስልክዎ ይክፈቱ፣ ወይም ከታች ያለውን ኮድ ይቃኙ።",howT:"እንዴት እንደሚጭኑ",
@@ -122,7 +133,8 @@ footer{margin-top:34px;text-align:center;color:var(--soft);font-size:12.5px;opac
       q1:"ሲጭኑ ማስጠንቀቂያ ለምን ይመጣል?",a1:"መተግበሪያው በቀጥታ የሚጋራ ነው እንጂ በ Play Store በኩል አይደለም፤ ስለዚህ አንድሮይድ በዚህ መንገድ ለሚጫን ለሁሉም መተግበሪያ መደበኛ ማስጠንቀቂያ ያሳያል። «ለማንኛውም ጫን» ይንኩ።",
       q2:"ነጻ ነው?",a2:"አዎ፣ መተግበሪያው ነጻ ነው።",
       q3:"እንዴት አዘምናለሁ?",a3:"አዲስ ስሪት ሲዘጋጅ መተግበሪያው ይነግርዎታል። «አዘምን» ይንኩና የወረደውን ፋይል በተመሳሳይ መንገድ ይጫኑ። መግቢያዎ እና የተቀመጡ ነገሮችዎ አይጠፉም።",
-      q4:"አይፎን?",a4:"ገና አይደለም። ይህ ስሪት ለአንድሮይድ ስልኮች ብቻ ነው።",
+      q4:"አይፎን?",a4:"አዎ። የድር መተግበሪያውን በ Safari ይክፈቱ፣ «Share» ይንኩ፣ ከዚያ «Add to Home Screen» ይምረጡ። እንደ መተግበሪያ ይሰራል።",
+      web:"አይፎን? የድር መተግበሪያውን ክፈት",i1:"ይህንን ገጽ በ Safari ይክፈቱ",i1d:"«የድር መተግበሪያውን ክፈት» ይንኩ። Safari መሆን አለበት፣ ሌላ አሳሽ አይሆንም።",i2:"«Share» ቁልፍን ይንኩ",i2d:"ከታች በስክሪኑ ላይ ያለው ቀስት ያለበት ካሬ።",i3:"«Add to Home Screen» ይንኩ",i3d:"ከዚያ «Add» ይንኩ። መተግበሪያውን በመነሻ ገጽዎ ላይ ካለው አዲስ አዶ ይክፈቱ። ማሳወቂያ ለማግኘት iOS 16.4 ወይም ከዚያ በላይ ያስፈልጋል።",
       foot:"ግቢ ጉባኤ · በማኅበረ ቅዱሳን ሥር",ver:"ስሪት "}
   };
   var lang="en", version="", size="";
@@ -136,7 +148,8 @@ footer{margin-top:34px;text-align:center;color:var(--soft);font-size:12.5px;opac
   document.querySelectorAll(".lang button").forEach(function(b){
     b.addEventListener("click",function(){ lang=b.dataset.l; try{localStorage.setItem("lang",lang);}catch(e){} render(); });
   });
-  if(!/Android/i.test(navigator.userAgent)) document.body.classList.add("is-desktop");
+  var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua);
+  if(ios) document.body.classList.add("is-ios"); else if(!/Android/i.test(ua)) document.body.classList.add("is-desktop");
   render();
 
   // Show the newest version number and file size (silently skipped if GitHub can't be reached).
