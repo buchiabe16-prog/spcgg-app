@@ -51,6 +51,7 @@ const T = {
     offline: "You are offline. Showing saved content.",
     pushT: "Notifications", pushAsk: "Get announcements on this phone", pushTurn: "Turn on", pushNews: "Announcements", pushEv: "Event reminders", on: "On", pushOff: "Turn off notifications",
     pushDenied: "Notifications are blocked for this app. Allow them in your phone's Settings, then try again.", pushIos: "To get notifications on iPhone, first add this app to your Home Screen (Share ▸ Add to Home Screen) and open it from there. Needs iOS 16.4 or newer.",
+    synaxarium: "Synaxarium", synaxPick: "Pick a date", noSynax: "No reading has been added for this day yet.", synaxToday: "Today's saints",
     pushNo: "This browser does not support notifications.", pushOk: "Notifications are on", pushFail: "Could not turn on notifications. Try again.",
   },
   am: {
@@ -91,6 +92,7 @@ const T = {
     offline: "ከመስመር ውጭ ነዎት። የተቀመጠ ይዘት ይታያል።",
     pushT: "ማሳወቂያዎች", pushAsk: "ማስታወቂያዎችን በዚህ ስልክ ላይ ተቀበል", pushTurn: "አብራ", pushNews: "ማስታወቂያዎች", pushEv: "የዝግጅት ማስታወሻዎች", on: "አብራ", pushOff: "ማሳወቂያዎችን አጥፋ",
     pushDenied: "ለዚህ መተግበሪያ ማሳወቂያ ታግዷል። በስልክዎ ቅንብሮች ውስጥ ፈቅደው እንደገና ይሞክሩ።", pushIos: "በአይፎን ማሳወቂያ ለመቀበል መጀመሪያ ይህን መተግበሪያ ወደ መነሻ ገጽ ያክሉት (Share ▸ Add to Home Screen) እና ከዚያ ይክፈቱት። iOS 16.4 እና ከዚያ በላይ ያስፈልጋል።",
+    synaxarium: "ስንክሳር", synaxPick: "ቀን ምረጥ", noSynax: "ለዚህ ቀን ንባብ ገና አልተጨመረም።", synaxToday: "የዛሬ ስንክሳር",
     pushNo: "ይህ አሳሽ ማሳወቂያን አይደግፍም።", pushOk: "ማሳወቂያ በርቷል", pushFail: "ማሳወቂያን ማብራት አልተቻለም። እንደገና ይሞክሩ።",
   },
 };
@@ -409,6 +411,7 @@ function viewHome() {
   const [y, m, d] = ethToday();
   const evs = nextEvents().slice(0, 3);
   const banner = isIOS && !standalone() && !store.get("hideBanner", false) ? `<div class="banner"><span>${esc(t("installBanner"))}</span><button data-act="hideBanner">${esc(t("dismiss"))}</button></div>` : "";
+  setTimeout(async () => { const sy = await loadSynax(m, d); const se = $("#todaySyn"); if (se && sy) { se.style.display = ""; const tx = synText(sy); se.innerHTML = `<div class="k">${esc(t("synaxToday"))} · ${MONTHS[lang][m - 1]} ${d}</div><div class="v serif">${esc(synTitle(sy))}</div>${tx ? `<div class="r" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(tx)}</div>` : ""}<a href="#/synax">${esc(t("synaxarium"))} ›</a>`; } }, 0);
   setTimeout(async () => { const r = await loadReading(m, d); const el = $("#todayGospel"); if (el) el.innerHTML = r && r.gospel ? `<div class="k">${esc(t("readToday"))} · ${MONTHS[lang][m - 1]} ${d}</div><div class="v serif">${esc(r.gospel)}</div><a href="#/readings">${esc(t("allReadings"))}</a>` : `<div class="k">${esc(t("readings").toUpperCase())} · ${MONTHS[lang][m - 1]} ${d}</div><a href="#/readings">${esc(t("openReadings"))}</a>`; }, 0);
   return `
   <div class="head"><img src="icons/icon-192.png" alt=""><div>${A.user && firstName() ? `<small style="color:var(--ac);font-weight:700">${esc(tg("hello"))} ${esc(firstName())}</small>` : ""}<small>${esc(t("under"))}</small><b class="serif">${esc(t("name"))}</b></div></div><div class="flag"></div>
@@ -417,6 +420,7 @@ function viewHome() {
   ${banner}
   ${v ? `<div class="hero"><div class="k">${esc(t("verse"))}</div><div class="v serif">${esc(v.text)}</div><div class="r">${esc(v.ref)}</div></div>` : ""}
   <div class="hero" id="todayGospel"><div class="k">${esc(t("readToday"))}</div><div class="r">${esc(t("loading"))}</div></div>
+  <div class="hero" id="todaySyn" style="display:none"></div>
   <h2 class="sec">${esc(t("ann"))}</h2>
   <div class="list">${anns.length ? anns.map((a) => `<details class="item"><summary style="list-style:none;cursor:pointer"><b>${esc(pick(a, "title"))}</b><span class="s">${esc(pick(a, "date"))}</span></summary><p style="white-space:pre-wrap;margin:8px 0 0">${esc(pick(a, "body"))}</p></details>`).join("") : `<div class="mu">${esc(t("noContent"))}</div>`}</div>
   <h2 class="sec">${esc(t("upcoming"))}<a href="#/events">${esc(t("seeAll"))}</a></h2>
@@ -487,6 +491,47 @@ function shiftDay(delta) {
   let nm = m, nd = d + delta;
   if (nd > len) { nd = 1; nm = m === 13 ? 1 : m + 1; } else if (nd < 1) { nm = m === 1 ? 13 : m - 1; nd = nm === 13 ? 6 : 30; }
   location.hash = `#/readings/${nm}/${nd}`;
+}
+
+// ------------------------------------------------------------------ synaxarium (Firestore synaxarium/{month}_{day})
+const synCache = {};
+async function loadSynax(m, d) {
+  const key = `${m}_${d}`;
+  if (key in synCache) return synCache[key];
+  const saved = store.get("s_" + key, undefined);
+  try {
+    const doc = configured ? await fsGet("synaxarium/" + key) : null;
+    const ok = doc && ["title_en", "title_am", "text_en", "text_am"].some((k) => doc[k]);
+    synCache[key] = ok ? doc : null;
+    store.set("s_" + key, synCache[key]);
+  } catch (e) { synCache[key] = saved === undefined ? null : saved; }
+  return synCache[key];
+}
+const synTitle = (r) => (lang === "am" ? r.title_am || r.title_en : r.title_en || r.title_am) || "";
+const synText = (r) => (lang === "am" ? r.text_am || r.text_en : r.text_en || r.text_am) || "";
+function viewSynax(m, d) {
+  const [, tm, td] = ethToday();
+  m = m || tm; d = d || td;
+  const isToday = m === tm && d === td;
+  viewCtx.syn = { m, d };
+  setTimeout(async () => {
+    const r = await loadSynax(m, d); const el = $("#synBody"); if (!el) return;
+    if (!r) { el.innerHTML = `<div class="empty">${esc(t("noSynax"))}</div>`; return; }
+    el.innerHTML = `<div class="pad"><div class="row" style="align-items:flex-start;gap:8px"><h2 class="serif" style="flex:1;margin:0;font-size:1.35rem;line-height:1.3">${esc(synTitle(r))}</h2>${heart("synaxarium", m + "_" + d)}</div>
+      <div class="serif" style="white-space:pre-wrap;line-height:1.75;font-size:1.05rem;margin-top:14px">${esc(synText(r))}</div><p><button class="pill" data-act="synShare">${esc(t("share"))}</button></p></div>`;
+  }, 0);
+  const pm = viewCtx.synPm || m, len = pm === 13 ? 6 : 30;
+  const picker = viewCtx.synPick ? `<div class="chips" style="flex-wrap:wrap;overflow:visible">${MONTHS[lang].map((n, i) => `<button class="chip ${pm === i + 1 ? "on" : ""}" data-act="synMonth" data-v="${i + 1}">${esc(n)}</button>`).join("")}</div>
+    <div class="days">${Array.from({ length: len }, (_, i) => `<button class="${pm === m && i + 1 === d ? "on" : ""}" data-act="synDay" data-m="${pm}" data-d="${i + 1}">${i + 1}</button>`).join("")}</div>` : "";
+  return topBar(t("synaxarium"), "#/home") + `<div class="datebar"><button data-act="synPrev" aria-label="Previous day">‹</button><div data-act="synPick" style="flex:1;cursor:pointer"><b class="serif">${MONTHS[lang][m - 1]} ${d}</b>${isToday ? `<small>${esc(t("today"))}</small>` : ""}<small>${esc(t("synaxPick"))} ▾</small></div><button data-act="synNext" aria-label="Next day">›</button></div>
+  ${picker}${isToday ? "" : `<p class="pad"><button class="pill" data-act="synToday">${esc(t("backToday"))}</button></p>`}<div id="synBody"><div class="empty">${esc(t("loading"))}</div></div>`;
+}
+function synShift(delta) {
+  const { m, d } = viewCtx.syn; const len = m === 13 ? 6 : 30;
+  let nm = m, nd = d + delta;
+  if (nd > len) { nd = 1; nm = m === 13 ? 1 : m + 1; } else if (nd < 1) { nm = m === 1 ? 13 : m - 1; nd = nm === 13 ? 6 : 30; }
+  viewCtx.synPick = false; viewCtx.synPm = 0;
+  location.hash = `#/synax/${nm}/${nd}`;
 }
 
 // ----- Bible
@@ -618,10 +663,10 @@ function viewFavorites() {
   const ttl = (f) => (lang === "en" ? f.titleEn || f.titleAm : f.titleAm || f.titleEn) || "—";
   const sub = (f) => (lang === "en" ? f.subEn || f.subAm : f.subAm || f.subEn) || "";
   return head + `<div class="list">${A.favs.map((f) => {
-    const link = f.type === "hymn" ? `href="#/hymn/${esc(f.itemId)}"` : "";
+    const link = f.type === "hymn" ? `href="#/hymn/${esc(f.itemId)}"` : f.type === "synaxarium" ? `href="#/synax/${esc(f.itemId.replace("_", "/"))}"` : "";
     const inner = `<b>${esc(ttl(f))}</b><span class="s">${esc(sub(f) || t(f.type))}</span>`;
     const body = f.type === "sermon" ? `<button class="row" data-act="playSermon" data-id="${esc(f.itemId)}" style="flex:1;min-width:0;display:block;text-align:left">${inner}</button>` : `<a ${link} style="text-decoration:none;color:inherit;display:block;flex:1;min-width:0">${inner}</a>`;
-    return `<div class="item row">${body}${f.type === "hymn" || f.type === "sermon" ? heart(f.type, f.itemId) : ""}</div>`;
+    return `<div class="item row">${body}${f.type === "hymn" || f.type === "sermon" || f.type === "synaxarium" ? heart(f.type, f.itemId) : ""}</div>`;
   }).join("")}</div>`;
 }
 function viewNotes() {
@@ -653,6 +698,7 @@ function viewMore() {
     : `<div class="hero" style="margin:0 0 14px"><div class="row" style="gap:14px"><div class="avatar">${avatar()}</div><div><b class="serif" style="font-size:1.1rem">${esc(t("guest"))}</b><div style="color:var(--soft);font-size:.85rem">${esc(t("signInHint"))}</div></div></div><p style="margin:14px 0 0"><a href="#/signin" class="lnk2">${esc(t("signIn"))} ›</a></p></div>`;
   return `<h1 class="title">${esc(t("settings"))}</h1><div class="pad">${card}
   <a class="set" href="#/favorites"><span>♥ ${esc(t("favs"))}</span><span>›</span></a>
+  <a class="set" href="#/synax"><span>☩ ${esc(t("synaxarium"))}</span><span>›</span></a>
   <a class="set" href="#/notes"><span>✎ ${esc(t("notesTitle"))}</span><span>›</span></a>
   <div class="set"><span>${esc(t("language"))}</span><span class="seg"><button class="${lang === "am" ? "on" : ""}" data-act="lang" data-v="am">አማርኛ</button><button class="${lang === "en" ? "on" : ""}" data-act="lang" data-v="en">English</button></span></div>
   <div class="set"><span>${esc(t("theme"))}</span><span class="seg">${["auto", "light", "dark"].map((k) => `<button class="${theme === k ? "on" : ""}" data-act="theme" data-v="${k}">${esc(t(k))}</button>`).join("")}</span></div>
@@ -669,7 +715,7 @@ function viewMore() {
 
 // ------------------------------------------------------------------ router
 function renderTabs() {
-  const r = routeName(); const cur = { home: "home", sermons: "sermons", player: "sermons", hymns: "hymns", hymn: "hymns", bible: "bible", events: "events", more: "more", signin: "more", setup: "more", favorites: "more", notes: "more", readings: "home" }[r] || "home";
+  const r = routeName(); const cur = { home: "home", sermons: "sermons", player: "sermons", hymns: "hymns", hymn: "hymns", bible: "bible", events: "events", more: "more", signin: "more", setup: "more", favorites: "more", notes: "more", readings: "home", synax: "home" }[r] || "home";
   $("#tabs").innerHTML = ["home", "sermons", "hymns", "bible", "events", "more"].map((k) => `<a href="#/${k}" class="${cur === k ? "on" : ""}" ${cur === k ? 'aria-current="page"' : ""}>${svg(I[k])}<span>${esc(t(k))}</span></a>`).join("");
 }
 function render(keepScroll) {
@@ -689,6 +735,7 @@ function render(keepScroll) {
     case "favorites": html = viewFavorites(); break;
     case "notes": html = viewNotes(); break;
     case "readings": html = viewReadings(+parts[1] || 0, +parts[2] || 0); break;
+    case "synax": html = viewSynax(+parts[1] || 0, +parts[2] || 0); break;
     case "player": html = viewPlayer(); break;
     case "bible":
       if (parts[1] === "b") html = viewBibleBook(+parts[2]);
@@ -732,11 +779,24 @@ document.addEventListener("click", (e) => {
     case "pushEv": pushSync({ events: v === "1" }); break;
     case "pushOff": pushOff(C).then(() => render(true)); break;
     case "hideBanner": store.set("hideBanner", true); render(true); break;
+    case "synPrev": synShift(-1); break;
+    case "synNext": synShift(1); break;
+    case "synToday": viewCtx.synPick = false; viewCtx.synPm = 0; location.hash = "#/synax"; break;
+    case "synPick": viewCtx.synPick = !viewCtx.synPick; viewCtx.synPm = viewCtx.syn.m; render(true); break;
+    case "synMonth": viewCtx.synPm = +v; render(true); break;
+    case "synDay": viewCtx.synPick = false; viewCtx.synPm = 0; location.hash = `#/synax/${el.dataset.m}/${el.dataset.d}`; break;
+    case "synShare": { const { m, d } = viewCtx.syn, r = synCache[m + "_" + d]; if (r) shareText(synTitle(r) + "\n\n" + synText(r) + "\n\n" + (C.downloadPage || ""), synTitle(r)); break; }
     case "dayPrev": shiftDay(-1); break;
     case "dayNext": shiftDay(1); break;
     case "dayToday": location.hash = "#/readings"; break;
     case "fav": {
       const type = el.dataset.type;
+      if (type === "synaxarium") {
+        const [fm, fd] = id.split("_").map(Number), r = synCache[id] || {};
+        const ok = toggleFav("synaxarium", id, r.title_am || r.title_en || "", r.title_en || r.title_am || "", MONTHS.am[fm - 1] + " " + fd, MONTHS.en[fm - 1] + " " + fd);
+        if (!ok) { toast(t("favSign")); location.hash = "#/signin"; }
+        break;
+      }
       const src = type === "sermon" ? D.teachings.find((x) => x.id === id) : D.hymns.find((x) => x.id === id);
       const cat = src && type === "hymn" ? (src.category || "other") : "";
       const ok = type === "sermon"
