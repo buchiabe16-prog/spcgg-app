@@ -652,7 +652,7 @@ function viewSignIn() {
   <button class="btnp" type="submit" id="f_go">${esc(su ? t("signUp") : t("signIn"))}</button>
   ${su ? "" : `<button type="button" class="lnk" data-act="forgot">${esc(t("forgot"))}</button>`}
   <div class="or"><span>${esc(t("or"))}</span></div>
-  <button type="button" class="btng" data-act="google"><b style="color:#4285F4;font-size:1.2rem">G</b> ${esc(t("google"))}</button>
+  <button type="button" class="btng" data-act="google"><img src="icons/google.svg" alt="" width="20" height="20" style="vertical-align:-4px" onerror="this.outerHTML='&lt;b style=&quot;color:#4285F4;font-size:1.2rem&quot;&gt;G&lt;/b&gt;'"> ${esc(t("google"))}</button>
   <button type="button" class="lnk c" data-act="toggleSignup">${esc(su ? t("haveAcct") : t("noAcct"))}</button></form>`;
 }
 function viewSetup() {
