@@ -142,3 +142,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .notebox{width:100%;min-height:140px;padding:12px;border-radius:12px;border:0;background:rgba(0,0,0,.25);color:var(--paper);font:inherit;line-height:1.55;resize:vertical}
 .item .notebox{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .nact{display:flex;gap:18px;margin-top:6px;color:var(--gold)}.nact button{font-weight:700;padding:8px 0;font-size:.9rem}
+
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 20px 12px}
+.days button{padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.days button.on{background:var(--ac);border-color:var(--ac);color:#fff}
