@@ -375,8 +375,12 @@ const firstName = () => ((A.profile && A.profile.name) || (A.user && A.user.disp
 const YEARS = { medicine: ["premed", "pc1", "pc2", "c1", "c2", "intern"], nursing: ["y1", "y2", "y3", "y4"] };
 const profileComplete = (p) => !!p && !!(p.name || "").trim() && (p.status === "graduate" || (p.status === "student" && !!p.department && (YEARS[p.department] || []).includes(p.year)));
 const profileSummary = (p) => !p ? "" : [p.status && t("st_" + p.status), p.status === "student" && p.department && t("dep_" + p.department), p.status === "student" && p.year && t("yr_" + p.year)].filter(Boolean).join(" · ");
-const AV = { male: "M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0z M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1", female: "M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0z M8 11v4 M16 11v4 M9.5 14h5l3.5 7H6z" };
-const avatar = () => svg(AV[gender()] || I.more, 'style="width:34px;height:34px"');
+// Avatars drawn to match the Android app (gold disc, dark figure).
+const AVS = {
+  female: `<path d="M-29 32V-12C-29-28-17-35 0-35S29-28 29-12V32Z"/><path d="M-40 38C-34 30-20 27 0 27S34 30 40 38L50 50H-50Z"/><path d="M-16-9Q0-14 16-9C16 0 10 6 8 12V25H-8V12C-10 6-16 0-16-9Z" fill="var(--gold)"/><path d="M-28 29.5Q0 35 28 29.5" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round"/>`,
+  male: `<path d="M-16.5-9.5C-16.5-25-9-32.7 .5-32.7S17.3-25 17.3-9.5Q.4-26-16.5-9.5Z"/><path d="M-40 36C-34 27-22 20.7-9.3 20.7H9.3C22 20.7 34 27 40 36L50 50H-50Z"/><rect x="-9.3" y="20.7" width="18.6" height="4.5" fill="var(--gold)"/>`,
+};
+const avatar = () => AVS[gender()] ? `<svg viewBox="-50 -50 100 100" fill="currentColor" aria-hidden="true" style="width:100%;height:100%;border-radius:50%;overflow:hidden">${AVS[gender()]}</svg>` : svg(I.more, 'style="width:34px;height:34px"');
 
 // ------------------------------------------------------------------ small helpers
 let toastT;
