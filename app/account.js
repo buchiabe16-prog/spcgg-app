@@ -2,7 +2,7 @@
 const V = "10.14.1";
 const CDN = `https://www.gstatic.com/firebasejs/${V}/`;
 let M = null, unsubs = [];
-export const account = { ready: false, available: false, user: null, profile: null, profileLoaded: false, favs: [] };
+export const account = { error: "", ready: false, available: false, user: null, profile: null, profileLoaded: false, favs: [] };
 const listeners = [];
 export const onAccount = (f) => listeners.push(f);
 const emit = () => listeners.forEach((f) => { try { f(); } catch (e) {} });
@@ -16,7 +16,7 @@ export async function startAccount(cfg) {
     M = { auth, fs, a: auth.getAuth(fa), db: fs.getFirestore(fa, cfg.database || "default") };
     account.available = true;
     auth.onAuthStateChanged(M.a, (u) => { account.user = u; watch(u); emit(); });
-  } catch (e) { account.available = false; }
+  } catch (e) { account.available = false; account.error = String((e && (e.code || e.message)) || e).slice(0, 200); }
   account.ready = true; emit();
 }
 
