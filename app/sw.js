@@ -9,7 +9,7 @@ self.addEventListener("fetch", (e) => {
   const sameOrigin = u.origin === location.origin;
   const fonts = u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com";
   if (!sameOrigin && !fonts) return;                      // Firestore, audio and everything else go straight to the network
-  if (/\/data\/(bible_(am|en)|b\/(am|en)\/\d+)\.json$/.test(u.pathname) || fonts) {   // big and rarely changing: cache first
+  if (/\/data\/(bible_(am|en)|(am|en)\/\d+)\.json$/.test(u.pathname) || fonts) {   // big and rarely changing: cache first
     e.respondWith(caches.open(V).then(async (c) => { const hit = await c.match(r); if (hit) return hit; const res = await fetch(r); if (res.ok) c.put(r, res.clone()); return res; }));
     return;
   }
