@@ -162,17 +162,22 @@ const published = (a) => a.filter((x) => x.published !== "no");
 
 async function refreshData() {
   if (!configured) return;
-  const cols = ["teachings", "announcements", "events", "hymns"];
-  try {
-    const res = await Promise.all([...cols.map(fsList), fsList("config")]);
-    cols.forEach((c, i) => { D[c] = res[i]; store.set("c_" + c, res[i]); });
-    D.config = Object.fromEntries(res[4].map((d) => [d.id, d]));
-    store.set("c_config", D.config);
-    offline = false;
-  } catch (e) { offline = true; }
+  const cols = ["teachings", "announcements", "events", "hymns", "config"];
+  const res = await Promise.allSettled(cols.map(fsList));      // each collection on its own: one failing does not hide the others
+  let ok = 0;
+  res.forEach((r, i) => {
+    const c = cols[i];
+    if (r.status !== "fulfilled") { console.warn("SPCGG: could not read", c, r.reason && r.reason.message); return; }
+    ok++;
+    if (c === "config") { D.config = Object.fromEntries(r.value.map((d) => [d.id, d])); store.set("c_config", D.config); }
+    else { D[c] = r.value; store.set("c_" + c, r.value); }
+  });
+  offline = ok === 0;                                          // the banner shows only when nothing at all could be read
+  clearTimeout(refreshData.t); if (offline) refreshData.t = setTimeout(refreshData, 15000);
   dataReady = true;
   if (["home", "sermons", "hymns", "events", "more", ""].includes(routeName())) render(true);
 }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && offline) refreshData(); });
 
 // ------------------------------------------------------------------ icons
 const I = {
