@@ -187,16 +187,28 @@ const PLAY = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7
 const PAUSE = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg>`;
 
 // ------------------------------------------------------------------ Bible
-const B = { books: [], data: {}, loading: {} };
+const B = { books: [], data: {}, loading: {}, full: {}, part: { am: {}, en: {} }, ploading: {} };
 async function loadBooks() {
   if (B.books.length) return;
   try { B.books = await (await fetch("data/bible_books.json")).json(); } catch (e) {}
 }
+// One small file per book (fast), with the whole-Bible file as the fallback and for search.
+const bk = (lg, b) => (B.full[lg] ? B.data[lg][b] : B.part[lg] && B.part[lg][b]) || (B.data[lg] && B.data[lg][b]) || null;
+async function loadBook(lg, b) {
+  await loadBooks();
+  if (bk(lg, b)) return;
+  const k = lg + b;
+  if (!B.ploading[k]) {
+    B.ploading[k] = fetch(`data/b/${lg}/${b}.json`).then((r) => { if (!r.ok) throw new Error("part"); return r.json(); }).then((j) => { B.part[lg][b] = j; })
+      .catch(() => loadBible(lg)).finally(() => { delete B.ploading[k]; });
+  }
+  await B.ploading[k];
+}
 async function loadBible(lg) {
   await loadBooks();
-  if (B.data[lg]) return;
+  if (B.full[lg]) return;
   if (!B.loading[lg]) {
-    B.loading[lg] = fetch(`data/bible_${lg}.json`).then((r) => { if (!r.ok) throw new Error("bible"); return r.json(); }).then((j) => { B.data[lg] = j; }).finally(() => { delete B.loading[lg]; });
+    B.loading[lg] = fetch(`data/bible_${lg}.json`).then((r) => { if (!r.ok) throw new Error("bible"); return r.json(); }).then((j) => { B.data[lg] = j; B.full[lg] = true; }).finally(() => { delete B.loading[lg]; });
   }
   await B.loading[lg];
 }
@@ -205,13 +217,13 @@ const effLang = (b) => (lang === "am" && B.books[b] && !B.books[b].hasAm ? "en" 
 const chapNum = (c) => c.n;
 const verseLabel = (c, i) => (c.k && c.k[i]) || String((c.s || 1) + i);
 function indexOfChapter(b, lg, kjv) {
-  const chs = B.data[lg][b].ch, isPs = B.books[b].en === "Psalms";
+  const chs = bk(lg, b).ch, isPs = B.books[b].en === "Psalms";
   const i = chs.findIndex((c) => (isPs ? (c.h ?? c.n) : c.n) === kjv);
   return i >= 0 ? i : 0;
 }
 function mapChapter(b, idx, from, to) {
   if (from === to) return idx;
-  const src = B.data[from]?.[b]?.ch, dst = B.data[to]?.[b]?.ch;
+  const src = bk(from, b)?.ch, dst = bk(to, b)?.ch;
   if (!src || !dst) return 0;
   if (B.books[b].en === "Psalms") {
     const c = src[idx]; const kjv = c ? (c.h ?? c.n) : 1;
@@ -549,8 +561,8 @@ function viewBibleBook(b) {
   const lg = effLang(b);
   setTimeout(async () => {
     const el = $("#chs"); if (!el) return;
-    try { await loadBible(lg); } catch (e) { el.innerHTML = `<div class="note">${esc(t("bibleFail"))}</div>`; return; }
-    el.innerHTML = B.data[lg][b].ch.map((c, i) => `<a href="#/bible/r/${b}/${i}/0/0/i">${chapNum(c)}</a>`).join("");
+    try { await loadBook(lg, b); } catch (e) { el.innerHTML = `<div class="note">${esc(t("bibleFail"))}</div>`; return; }
+    el.innerHTML = bk(lg, b).ch.map((c, i) => `<a href="#/bible/r/${b}/${i}/0/0/i">${chapNum(c)}</a>`).join("");
   }, 0);
   return topBar(bookName(b), "#/bible") + `<div class="chgrid" id="chs"><div class="empty" style="grid-column:1/-1">${esc(t("loadingBible"))}</div></div>`;
 }
@@ -559,8 +571,8 @@ function viewBibleRead(b, idx, from, to, mode) {
   const lg = effLang(b);
   setTimeout(async () => {
     const el = $("#reader"); if (!el) return;
-    try { await loadBible(lg); } catch (e) { el.innerHTML = `<div class="note">${esc(t("bibleFail"))}</div>`; return; }
-    const chs = B.data[lg][b].ch;
+    try { await loadBook(lg, b); } catch (e) { el.innerHTML = `<div class="note">${esc(t("bibleFail"))}</div>`; return; }
+    const chs = bk(lg, b).ch;
     let i = mode === "k" ? indexOfChapter(b, lg, idx) : idx;     // "k": idx is a KJV chapter number from a reading
     i = Math.min(Math.max(i, 0), chs.length - 1);
     const ch = chs[i];
@@ -770,7 +782,7 @@ document.addEventListener("click", (e) => {
     case "sleep": setSleep(); break;
     case "cat": viewCtx.cat = v; render(true); break;
     case "book": location.hash = `#/bible/b/${el.dataset.b}`; break;
-    case "bibleLang": { const r = viewCtx.read2; if (!r) break; const to = lang === "am" ? "en" : "am"; loadBible(to).then(() => { const idx = mapChapter(r.b, r.i, r.lg, effLang0(r.b, to)); lang = to; store.set("lang", lang); applyLook(); location.hash = `#/bible/r/${r.b}/${idx}/0/0/i`; render(false); }).catch(() => toast(t("bibleFail"))); break; }
+    case "bibleLang": { const r = viewCtx.read2; if (!r) break; const to = lang === "am" ? "en" : "am"; loadBook(effLang0(r.b, to), r.b).then(() => { const idx = mapChapter(r.b, r.i, r.lg, effLang0(r.b, to)); lang = to; store.set("lang", lang); applyLook(); location.hash = `#/bible/r/${r.b}/${idx}/0/0/i`; render(false); }).catch(() => toast(t("bibleFail"))); break; }
     case "lang": lang = v; store.set("lang", lang); applyLook(); render(true); if (pushConfigured(C)) pushSync(); break;
     case "theme": theme = v; store.set("theme", theme); applyLook(); render(true); break;
     case "scale": scale = Math.min(1.35, Math.max(0.85, +(scale + 0.1 * +v).toFixed(2))); store.set("scale", scale); applyLook(); break;
