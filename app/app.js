@@ -199,7 +199,7 @@ async function loadBook(lg, b) {
   if (bk(lg, b)) return;
   const k = lg + b;
   if (!B.ploading[k]) {
-    B.ploading[k] = fetch(`data/b/${lg}/${b}.json`).then((r) => { if (!r.ok) throw new Error("part"); return r.json(); }).then((j) => { B.part[lg][b] = j; })
+    B.ploading[k] = fetch(`data/${lg}/${b}.json`).then((r) => { if (!r.ok) throw new Error("part"); return r.json(); }).then((j) => { B.part[lg][b] = j; })
       .catch(() => loadBible(lg)).finally(() => { delete B.ploading[k]; });
   }
   await B.ploading[k];
