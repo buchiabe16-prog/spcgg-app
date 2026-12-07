@@ -660,7 +660,7 @@ function notesCard() {
 // ----- sign in / profile / favorites / my notes
 function viewSignIn() {
   const su = !!viewCtx.signup;
-  return topBar(su ? t("signUp") : t("signIn"), "#/more") + `<form class="pad authf" data-form="auth" novalidate>
+  return `<div class="bar"><h1>${esc(su ? t("signUp") : t("signIn"))}</h1></div>` + `<form class="pad authf" data-form="auth" novalidate>
   ${A.ready && !A.available ? `<div class="note">${esc(t("notCfg"))}${A.error ? `<br><small>${esc(A.error)}</small>` : ""}</div>` : ""}
   ${su ? `<input id="f_name" type="text" placeholder="${esc(t("fullName"))}" autocomplete="name">` : ""}
   <input id="f_email" type="email" placeholder="${esc(t("email"))}" autocomplete="email" inputmode="email" autocapitalize="off">
@@ -752,10 +752,21 @@ function renderTabs() {
   const r = routeName(); const cur = { home: "home", sermons: "sermons", player: "sermons", hymns: "hymns", hymn: "hymns", bible: "bible", events: "events", more: "more", signin: "more", setup: "more", favorites: "more", notes: "more", readings: "home", synax: "home" }[r] || "home";
   $("#tabs").innerHTML = ["home", "sermons", "hymns", "bible", "events", "more"].map((k) => `<a href="#/${k}" class="${cur === k ? "on" : ""}" ${cur === k ? 'aria-current="page"' : ""}>${svg(I[k])}<span>${esc(t(k))}</span></a>`).join("");
 }
+// Sign-in is mandatory: without a signed-in user only the sign-in form is shown (no tabs, no guest mode).
+const gateMode = () => (!configured || A.user ? "" : (A.ready && (A.authChecked || !A.available) ? "form" : "load"));
 function render(keepScroll) {
   const parts = location.hash.replace(/^#\/?/, "").split("/");
   const name = parts[0] || "home";
   const y = window.scrollY;
+  const gate = gateMode();
+  if (gate) {
+    if (keepScroll && viewCtx.gated === gate) return;          // don't wipe what the person is typing
+    viewCtx.gated = gate; au.pause(); sel.clear(); selBar();
+    $("#view").innerHTML = gate === "form" ? viewSignIn() : `<div class="empty">${esc(t("loading"))}</div>`;
+    $("#tabs").innerHTML = ""; $("#mini").hidden = true;
+    return;
+  }
+  viewCtx.gated = "";
   if (!(keepScroll && name === viewCtx.last)) { sel.clear(); }
   let html;
   switch (name) {
@@ -900,6 +911,13 @@ document.addEventListener("submit", async (e) => {
   if (r.err) show(r.err);
 });
 onAccount(() => {
+  if (configured) {
+    const want = A.user ? "" : (A.ready && (A.authChecked || !A.available) ? "form" : "load");
+    if (want !== (viewCtx.gated || "")) {
+      if (want) { render(false); return; }                       // signed out, or auth check finished with no user
+      if (routeName() === "signin") location.hash = "#/home"; else render(false);   // just signed in: leave the gate
+    }
+  }
   const r = routeName();
   if (A.user && A.profileLoaded) {
     if (r === "signin") { location.hash = profileComplete(A.profile) ? "#/more" : "#/setup"; return; }
