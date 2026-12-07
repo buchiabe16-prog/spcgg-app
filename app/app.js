@@ -1,6 +1,6 @@
 // ግቢ ጉባኤ · SPCGG web app (iPhone / any browser). No build step. Reads the same public Firestore content as the Android app.
 import { pushConfigured, pushSupported, pushPrefs, pushEnable, pushUpdate, pushOff } from "./push.js";
-import { account as A, onAccount, startAccount, signUp, signIn, google, resetPassword, logout, deleteAccount, accountProvider, saveProfile, isFav, toggleFav } from "./account.js";
+import { account as A, onAccount, startAccount, signUp, signIn, google, sdkList, sdkGet, resetPassword, logout, deleteAccount, accountProvider, saveProfile, isFav, toggleFav } from "./account.js";
 const C = window.SPCGG || {};
 const configured = C.projectId && !/^YOUR_/.test(C.projectId) && C.apiKey && !/^YOUR_/.test(C.apiKey);
 const $ = (s) => document.querySelector(s);
@@ -135,7 +135,7 @@ function fval(v) {
   return null;
 }
 const fobj = (f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, fval(v)]));
-async function fsList(col) {
+async function fsListRest(col) {
   const out = []; let tok = "";
   do {
     const r = await fetch(`${fsBase()}/${col}?pageSize=300&key=${C.apiKey}${tok ? "&pageToken=" + encodeURIComponent(tok) : ""}`);
@@ -146,12 +146,22 @@ async function fsList(col) {
   } while (tok);
   return out;
 }
-async function fsGet(path) {
+let restBlocked = false;   // set when the plain web address is refused (e.g. an Enterprise-edition database): then everything goes through the SDK
+async function fsList(col) {
+  if (!restBlocked) { try { return await fsListRest(col); } catch (e) { if (/ 40[13]$/.test(e.message)) restBlocked = true; } }
+  return sdkList(col);
+}
+async function fsGetRest(path) {
   const r = await fetch(`${fsBase()}/${path}?key=${C.apiKey}`);
   if (r.status === 404) return null;
   if (!r.ok) throw new Error("get " + path + " " + r.status);
   const d = await r.json();
   return { id: d.name.split("/").pop(), ...fobj(d.fields || {}) };
+}
+
+async function fsGet(path) {
+  if (!restBlocked) { try { return await fsGetRest(path); } catch (e) { if (/ 40[13]$/.test(e.message)) restBlocked = true; } }
+  return sdkGet(path);
 }
 
 const D = { teachings: [], announcements: [], events: [], hymns: [], config: {} };
