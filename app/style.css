@@ -55,7 +55,7 @@ input.search{width:calc(100% - 40px);margin:6px 20px 12px;padding:12px 14px;bord
 .pill{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:.8rem}
 /* tabs */
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--safe-b))}
-#tabs a{flex:1;display:grid;justify-items:center;gap:2px;text-decoration:none;color:var(--mu);font-size:.66rem;font-weight:700;padding:4px 0}
+#tabs a{flex:1 1 auto;min-width:0;white-space:nowrap;display:grid;justify-items:center;gap:2px;text-decoration:none;color:var(--mu);font-size:.66rem;font-weight:700;padding:4px 0}
 #tabs a.on{color:var(--ac)}
 #tabs svg{width:23px;height:23px}
 /* mini player */
@@ -146,3 +146,5 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .days{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 20px 12px}
 .days button{padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
 .days button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+
+@media (max-width:380px){#tabs a{font-size:.58rem}#tabs svg{width:21px;height:21px}}
