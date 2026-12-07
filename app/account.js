@@ -2,6 +2,7 @@
 const V = "10.14.1";
 const CDN = `https://www.gstatic.com/firebasejs/${V}/`;
 let M = null, unsubs = [];
+let markStarted; const started = new Promise((r) => { markStarted = r; });
 export const account = { error: "", ready: false, available: false, user: null, profile: null, profileLoaded: false, favs: [] };
 const listeners = [];
 export const onAccount = (f) => listeners.push(f);
@@ -21,7 +22,27 @@ export async function startAccount(cfg) {
     account.available = true;
     auth.onAuthStateChanged(M.a, (u) => { account.user = u; watch(u); emit(); });
   } catch (e) { account.available = false; account.error = String((e && (e.code || e.message)) || e).slice(0, 200); }
-  account.ready = true; emit();
+  account.ready = true; markStarted(); emit();
+}
+
+// Public reads through the Firebase SDK (same path the Android app uses). Used when the plain web address is refused.
+const plain = (v) => {
+  if (v == null || typeof v !== "object") return v;
+  if (Array.isArray(v)) return v.map(plain);
+  if (typeof v.toDate === "function") return v.toDate().toISOString();
+  if (typeof v.toBase64 === "function") return v.toBase64();
+  if (Object.getPrototypeOf(v) === Object.prototype) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]));
+  return v;
+};
+export async function sdkList(col) {
+  await started; if (!M) throw new Error("sdk unavailable");
+  const snap = await M.fs.getDocs(M.fs.collection(M.db, col));
+  return snap.docs.map((d) => ({ id: d.id, ...plain(d.data()) }));
+}
+export async function sdkGet(path) {
+  await started; if (!M) throw new Error("sdk unavailable");
+  const snap = await M.fs.getDoc(M.fs.doc(M.db, ...path.split("/")));
+  return snap.exists() ? { id: snap.id, ...plain(snap.data()) } : null;
 }
 
 function watch(u) {
