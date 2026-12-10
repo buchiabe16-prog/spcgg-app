@@ -434,6 +434,7 @@ const linkSafe = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
 const routeName = () => { const h = location.hash.replace(/^#\/?/, ""); return (h.split("/")[0] || "home"); };
 let sel = new Set(); let viewCtx = {};
 
+const langSwitch = () => `<span class="seg lsw" role="group" aria-label="Language"><button class="${lang === "am" ? "on" : ""}" data-act="lang" data-v="am" aria-label="አማርኛ">አማ</button><button class="${lang === "en" ? "on" : ""}" data-act="lang" data-v="en" aria-label="English">EN</button></span>`;
 function viewHome() {
   const v = verseOfDay();
   const anns = published(D.announcements).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 3);
@@ -443,7 +444,7 @@ function viewHome() {
   setTimeout(async () => { const sy = await loadSynax(m, d); const se = $("#todaySyn"); if (se && sy) { se.style.display = ""; const tx = synText(sy); se.innerHTML = `<div class="k">${esc(t("synaxToday"))} · ${MONTHS[lang][m - 1]} ${d}</div><div class="v serif">${esc(synTitle(sy))}</div>${tx ? `<div class="r" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(tx)}</div>` : ""}<a href="#/synax">${esc(t("synaxarium"))} ›</a>`; } }, 0);
   setTimeout(async () => { const r = await loadReading(m, d); const el = $("#todayGospel"); if (el) el.innerHTML = r && r.gospel ? `<div class="k">${esc(t("readToday"))} · ${MONTHS[lang][m - 1]} ${d}</div><div class="v serif">${esc(r.gospel)}</div><a href="#/readings">${esc(t("allReadings"))}</a>` : `<div class="k">${esc(t("readings").toUpperCase())} · ${MONTHS[lang][m - 1]} ${d}</div><a href="#/readings">${esc(t("openReadings"))}</a>`; }, 0);
   return `
-  <div class="head"><img src="icons/icon-192.png" alt=""><div>${A.user && firstName() ? `<small style="color:var(--ac);font-weight:700">${esc(tg("hello"))} ${esc(firstName())}</small>` : ""}<small>${esc(t("under"))}</small><b class="serif">${esc(t("name"))}</b></div></div><div class="flag"></div>
+  <div class="head"><img src="icons/icon-192.png" alt=""><div>${A.user && firstName() ? `<small style="color:var(--ac);font-weight:700">${esc(tg("hello"))} ${esc(firstName())}</small>` : ""}<small>${esc(t("under"))}</small><b class="serif">${esc(t("name"))}</b></div>${langSwitch()}</div><div class="flag"></div>
   ${configured ? "" : `<div class="note">${esc(t("setup"))}</div>`}
   ${offline ? `<div class="note" style="background:rgba(233,182,58,.12);border-color:rgba(233,182,58,.5)">${esc(t("offline"))}</div>` : ""}
   ${banner}
@@ -660,7 +661,7 @@ function notesCard() {
 // ----- sign in / profile / favorites / my notes
 function viewSignIn() {
   const su = !!viewCtx.signup;
-  return `<div class="bar"><h1>${esc(su ? t("signUp") : t("signIn"))}</h1></div>` + `<form class="pad authf" data-form="auth" novalidate>
+  return `<div class="bar"><h1>${esc(su ? t("signUp") : t("signIn"))}</h1>${langSwitch()}</div>` + `<form class="pad authf" data-form="auth" novalidate>
   ${A.ready && !A.available ? `<div class="note">${esc(t("notCfg"))}${A.error ? `<br><small>${esc(A.error)}</small>` : ""}</div>` : ""}
   ${su ? `<input id="f_name" type="text" placeholder="${esc(t("fullName"))}" autocomplete="name">` : ""}
   <input id="f_email" type="email" placeholder="${esc(t("email"))}" autocomplete="email" inputmode="email" autocapitalize="off">
