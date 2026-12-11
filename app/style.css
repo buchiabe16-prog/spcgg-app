@@ -22,6 +22,8 @@ h2.sec a,h2.sec button{font-size:.85rem;font-weight:700;color:var(--ac);text-dec
 /* header */
 .head{display:flex;align-items:center;gap:12px;padding:10px 20px 14px}
 .head img{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(233,182,58,.6)}
+.lsw{margin-left:auto;flex-shrink:0}
+.lsw button{padding:6px 11px;font-size:.8rem;min-width:40px}
 .head small{display:block;color:var(--mu);font-size:.72rem}
 .head b{font-size:.95rem;line-height:1.3}
 .flag{height:4px;background:linear-gradient(90deg,#078930 33.3%,#FCDD09 33.3% 66.6%,#DA121A 66.6%)}
