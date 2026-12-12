@@ -1,7 +1,6 @@
 // ግቢ ጉባኤ · SPCGG web app (iPhone / any browser). No build step. Reads the same public Firestore content as the Android app.
 import { pushConfigured, pushSupported, pushPrefs, pushEnable, pushUpdate, pushOff } from "./push.js";
-import { viewAsk, initAsk } from "./assistant.js";
-import { account as A, onAccount, startAccount, signUp, signIn, google, sdkList, sdkGet, resetPassword, logout, deleteAccount, accountProvider, saveProfile, isFav, toggleFav, idToken } from "./account.js";
+import { account as A, onAccount, startAccount, signUp, signIn, google, sdkList, sdkGet, resetPassword, logout, deleteAccount, accountProvider, saveProfile, isFav, toggleFav } from "./account.js";
 const C = window.SPCGG || {};
 const configured = C.projectId && !/^YOUR_/.test(C.projectId) && C.apiKey && !/^YOUR_/.test(C.apiKey);
 const $ = (s) => document.querySelector(s);
@@ -52,7 +51,7 @@ const T = {
     offline: "You are offline. Showing saved content.",
     pushT: "Notifications", pushAsk: "Get announcements on this phone", pushTurn: "Turn on", pushNews: "Announcements", pushEv: "Event reminders", on: "On", pushOff: "Turn off notifications",
     pushDenied: "Notifications are blocked for this app. Allow them in your phone's Settings, then try again.", pushIos: "To get notifications on iPhone, first add this app to your Home Screen (Share ▸ Add to Home Screen) and open it from there. Needs iOS 16.4 or newer.",
-    askT: "Ask", askSub: "Search sermons, hymns, events and more", synaxarium: "Synaxarium", synaxPick: "Pick a date", noSynax: "No reading has been added for this day yet.", synaxToday: "Today's saints",
+    synaxarium: "Synaxarium", synaxPick: "Pick a date", noSynax: "No reading has been added for this day yet.", synaxToday: "Today's saints",
     delAcct: "Delete my account", delWarn: "This permanently deletes your account, your profile and your favorites. Notes saved on this phone are removed too. This cannot be undone.", delPw: "Enter your password to confirm", delGo: "Delete permanently", delDone: "Your account was deleted",
     pushNo: "This browser does not support notifications.", pushOk: "Notifications are on", pushFail: "Could not turn on notifications. Try again.",
   },
@@ -94,7 +93,7 @@ const T = {
     offline: "ከመስመር ውጭ ነዎት። የተቀመጠ ይዘት ይታያል።",
     pushT: "ማሳወቂያዎች", pushAsk: "ማስታወቂያዎችን በዚህ ስልክ ላይ ተቀበል", pushTurn: "አብራ", pushNews: "ማስታወቂያዎች", pushEv: "የዝግጅት ማስታወሻዎች", on: "አብራ", pushOff: "ማሳወቂያዎችን አጥፋ",
     pushDenied: "ለዚህ መተግበሪያ ማሳወቂያ ታግዷል። በስልክዎ ቅንብሮች ውስጥ ፈቅደው እንደገና ይሞክሩ።", pushIos: "በአይፎን ማሳወቂያ ለመቀበል መጀመሪያ ይህን መተግበሪያ ወደ መነሻ ገጽ ያክሉት (Share ▸ Add to Home Screen) እና ከዚያ ይክፈቱት። iOS 16.4 እና ከዚያ በላይ ያስፈልጋል።",
-    askT: "ጠይቁ", askSub: "ስብከቶችን፣ መዝሙሮችን፣ ዝግጅቶችን እና ሌሎችንም ይፈልጉ", synaxarium: "ስንክሳር", synaxPick: "ቀን ምረጥ", noSynax: "ለዚህ ቀን ንባብ ገና አልተጨመረም።", synaxToday: "የዛሬ ስንክሳር",
+    synaxarium: "ስንክሳር", synaxPick: "ቀን ምረጥ", noSynax: "ለዚህ ቀን ንባብ ገና አልተጨመረም።", synaxToday: "የዛሬ ስንክሳር",
     delAcct: "መለያዬን ሰርዝ", delWarn: "ይህ መለያዎን፣ መገለጫዎን እና የተወደዱትን በቋሚነት ይሰርዛል። በዚህ ስልክ ላይ የተቀመጡ ማስታወሻዎችም ይሰረዛሉ። ይህ ተመልሶ አይመለስም።", delPw: "ለማረጋገጥ የይለፍ ቃልዎን ያስገቡ", delGo: "በቋሚነት ሰርዝ", delDone: "መለያዎ ተሰርዟል",
     pushNo: "ይህ አሳሽ ማሳወቂያን አይደግፍም።", pushOk: "ማሳወቂያ በርቷል", pushFail: "ማሳወቂያን ማብራት አልተቻለም። እንደገና ይሞክሩ።",
   },
@@ -450,7 +449,6 @@ function viewHome() {
   ${offline ? `<div class="note" style="background:rgba(233,182,58,.12);border-color:rgba(233,182,58,.5)">${esc(t("offline"))}</div>` : ""}
   ${banner}
   ${v ? `<div class="hero"><div class="k">${esc(t("verse"))}</div><div class="v serif">${esc(v.text)}</div><div class="r">${esc(v.ref)}</div></div>` : ""}
-  <a class="askhome" href="#/ask"><span>✦</span><span style="flex:1;min-width:0"><b>${esc(t("askT"))}</b><small>${esc(t("askSub"))}</small></span><span>›</span></a>
   <div class="hero" id="todayGospel"><div class="k">${esc(t("readToday"))}</div><div class="r">${esc(t("loading"))}</div></div>
   <div class="hero" id="todaySyn" style="display:none"></div>
   <h2 class="sec">${esc(t("ann"))}</h2>
@@ -735,7 +733,6 @@ function viewMore() {
     : `<div class="hero" style="margin:0 0 14px"><div class="row" style="gap:14px"><div class="avatar">${avatar()}</div><div><b class="serif" style="font-size:1.1rem">${esc(t("guest"))}</b><div style="color:var(--soft);font-size:.85rem">${esc(t("signInHint"))}</div></div></div><p style="margin:14px 0 0"><a href="#/signin" class="lnk2">${esc(t("signIn"))} ›</a></p></div>`;
   return `<h1 class="title">${esc(t("settings"))}</h1><div class="pad">${card}
   <a class="set" href="#/favorites"><span>♥ ${esc(t("favs"))}</span><span>›</span></a>
-  <a class="set" href="#/ask"><span>✦ ${esc(t("askT"))}</span><span>›</span></a>
   <a class="set" href="#/synax"><span>☩ ${esc(t("synaxarium"))}</span><span>›</span></a>
   <a class="set" href="#/notes"><span>✎ ${esc(t("notesTitle"))}</span><span>›</span></a>
   <div class="set"><span>${esc(t("language"))}</span><span class="seg"><button class="${lang === "am" ? "on" : ""}" data-act="lang" data-v="am">አማርኛ</button><button class="${lang === "en" ? "on" : ""}" data-act="lang" data-v="en">English</button></span></div>
@@ -753,7 +750,7 @@ function viewMore() {
 
 // ------------------------------------------------------------------ router
 function renderTabs() {
-  const r = routeName(); const cur = { home: "home", sermons: "sermons", player: "sermons", hymns: "hymns", hymn: "hymns", bible: "bible", events: "events", more: "more", signin: "more", setup: "more", favorites: "more", notes: "more", readings: "home", synax: "home", ask: "home" }[r] || "home";
+  const r = routeName(); const cur = { home: "home", sermons: "sermons", player: "sermons", hymns: "hymns", hymn: "hymns", bible: "bible", events: "events", more: "more", signin: "more", setup: "more", favorites: "more", notes: "more", readings: "home", synax: "home" }[r] || "home";
   $("#tabs").innerHTML = ["home", "sermons", "hymns", "bible", "events", "more"].map((k) => `<a href="#/${k}" class="${cur === k ? "on" : ""}" ${cur === k ? 'aria-current="page"' : ""}>${svg(I[k])}<span>${esc(t(k))}</span></a>`).join("");
 }
 // Sign-in is mandatory: without a signed-in user only the sign-in form is shown (no tabs, no guest mode).
@@ -784,7 +781,6 @@ function render(keepScroll) {
     case "favorites": html = viewFavorites(); break;
     case "notes": html = viewNotes(); break;
     case "readings": html = viewReadings(+parts[1] || 0, +parts[2] || 0); break;
-    case "ask": html = viewAsk(askCtx()); break;
     case "synax": html = viewSynax(+parts[1] || 0, +parts[2] || 0); break;
     case "player": html = viewPlayer(); break;
     case "bible":
@@ -930,21 +926,6 @@ onAccount(() => {
   }
   if (["home", "more", "favorites", "sermons", "hymns", "hymn", "notes"].includes(r) && !document.activeElement?.matches?.("textarea,input")) render(true);
 });
-
-// ------------------------------------------------------------------ assistant (see assistant.js)
-function askCtx() {
-  return { lang: () => lang, D: () => D, published, pick, esc, topBar, ethToday, loadSynax, synTitle, synText, loadReading, nextEvents, teachings: teachingsSorted,
-    MONTHS: () => MONTHS[lang], verse: verseOfDay,
-    aiOn: () => C.assistantAI === true && /^https:\/\//.test(C.notifyUrl || "") && !!A.user,
-    askAI: async (q, snippets) => {
-      const tok = await idToken(); if (!tok) return null;
-      const r = await fetch(C.notifyUrl.replace(/\/+$/, "") + "/ask", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + tok }, body: JSON.stringify({ q, lang, snippets }) });
-      if (r.status === 429) return { limited: true };
-      if (!r.ok) return null;
-      return r.json();
-    } };
-}
-initAsk();
 
 // ------------------------------------------------------------------ start
 applyLook();
