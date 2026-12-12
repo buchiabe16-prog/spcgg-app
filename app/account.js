@@ -79,6 +79,7 @@ export const signUp = (name, email, pw) => run(async () => { const r = await M.a
 export const signIn = (email, pw) => run(() => M.auth.signInWithEmailAndPassword(M.a, email.trim(), pw));
 export const google = () => run(() => M.auth.signInWithPopup(M.a, new M.auth.GoogleAuthProvider()));
 export const resetPassword = (email) => run(() => M.auth.sendPasswordResetEmail(M.a, email.trim()));
+export const idToken = () => (M && M.a && M.a.currentUser ? M.a.currentUser.getIdToken().catch(() => "") : Promise.resolve(""));
 export const logout = () => run(() => M.auth.signOut(M.a));
 
 /** Deletes the signed-in member: favorites, profile document, then the login itself. Needs a fresh sign-in (password or Google). */
