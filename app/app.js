@@ -51,6 +51,10 @@ const T = {
     offline: "You are offline. Showing saved content.",
     pushT: "Notifications", pushAsk: "Get announcements on this phone", pushTurn: "Turn on", pushNews: "Announcements", pushEv: "Event reminders", on: "On", pushOff: "Turn off notifications",
     pushDenied: "Notifications are blocked for this app. Allow them in your phone's Settings, then try again.", pushIos: "To get notifications on iPhone, first add this app to your Home Screen (Share ▸ Add to Home Screen) and open it from there. Needs iOS 16.4 or newer.",
+    hSongs: "Songs", hArtists: "Artists", hAlbums: "Albums", hLists: "Playlists", cat_wereb: "Wereb", cat_english: "English",
+    plNew: "New playlist", plName: "Playlist name", plAdd: "Add to playlist", plAddShort: "Playlist", plEmpty: "No playlists yet. Tap New playlist to make one.", plPlay: "Play all", plShuffle: "Shuffle",
+    plRename: "Rename", plDelete: "Delete playlist", plDelQ: "Delete this playlist?", plRem: "Remove", plCount: "hymns", plNoHymns: "This playlist is empty. Tap ＋ on any hymn to add it.",
+    noArtists: "No artists yet. The admin adds an artist to each hymn.", noAlbums: "No albums yet. The admin adds an album to each hymn.", prevT: "Previous", nextT: "Next", queueOf: "of",
     synaxarium: "Synaxarium", synaxPick: "Pick a date", noSynax: "No reading has been added for this day yet.", synaxToday: "Today's saints",
     delAcct: "Delete my account", delWarn: "This permanently deletes your account, your profile and your favorites. Notes saved on this phone are removed too. This cannot be undone.", delPw: "Enter your password to confirm", delGo: "Delete permanently", delDone: "Your account was deleted",
     pushNo: "This browser does not support notifications.", pushOk: "Notifications are on", pushFail: "Could not turn on notifications. Try again.",
@@ -93,6 +97,10 @@ const T = {
     offline: "ከመስመር ውጭ ነዎት። የተቀመጠ ይዘት ይታያል።",
     pushT: "ማሳወቂያዎች", pushAsk: "ማስታወቂያዎችን በዚህ ስልክ ላይ ተቀበል", pushTurn: "አብራ", pushNews: "ማስታወቂያዎች", pushEv: "የዝግጅት ማስታወሻዎች", on: "አብራ", pushOff: "ማሳወቂያዎችን አጥፋ",
     pushDenied: "ለዚህ መተግበሪያ ማሳወቂያ ታግዷል። በስልክዎ ቅንብሮች ውስጥ ፈቅደው እንደገና ይሞክሩ።", pushIos: "በአይፎን ማሳወቂያ ለመቀበል መጀመሪያ ይህን መተግበሪያ ወደ መነሻ ገጽ ያክሉት (Share ▸ Add to Home Screen) እና ከዚያ ይክፈቱት። iOS 16.4 እና ከዚያ በላይ ያስፈልጋል።",
+    hSongs: "መዝሙሮች", hArtists: "ዘማሪዎች", hAlbums: "አልበሞች", hLists: "ዝርዝሮች", cat_wereb: "ወረብ", cat_english: "እንግሊዝኛ",
+    plNew: "አዲስ ዝርዝር", plName: "የዝርዝሩ ስም", plAdd: "ወደ ዝርዝር ጨምር", plAddShort: "ዝርዝር", plEmpty: "ገና ዝርዝር የለም። «አዲስ ዝርዝር» ን ይንኩ።", plPlay: "ሁሉንም አጫውት", plShuffle: "በዘፈቀደ",
+    plRename: "ስም ቀይር", plDelete: "ዝርዝሩን ሰርዝ", plDelQ: "ይህ ዝርዝር ይሰረዝ?", plRem: "አስወግድ", plCount: "መዝሙሮች", plNoHymns: "ይህ ዝርዝር ባዶ ነው። በማንኛውም መዝሙር ላይ ＋ ን ይንኩ።",
+    noArtists: "ገና ዘማሪ የለም። አስተዳዳሪው ለእያንዳንዱ መዝሙር ዘማሪ ይጨምራል።", noAlbums: "ገና አልበም የለም። አስተዳዳሪው ለእያንዳንዱ መዝሙር አልበም ይጨምራል።", prevT: "ቀዳሚ", nextT: "ቀጣይ", queueOf: "ከ",
     synaxarium: "ስንክሳር", synaxPick: "ቀን ምረጥ", noSynax: "ለዚህ ቀን ንባብ ገና አልተጨመረም።", synaxToday: "የዛሬ ስንክሳር",
     delAcct: "መለያዬን ሰርዝ", delWarn: "ይህ መለያዎን፣ መገለጫዎን እና የተወደዱትን በቋሚነት ይሰርዛል። በዚህ ስልክ ላይ የተቀመጡ ማስታወሻዎችም ይሰረዛሉ። ይህ ተመልሶ አይመለስም።", delPw: "ለማረጋገጥ የይለፍ ቃልዎን ያስገቡ", delGo: "በቋሚነት ሰርዝ", delDone: "መለያዎ ተሰርዟል",
     pushNo: "ይህ አሳሽ ማሳወቂያን አይደግፍም።", pushOk: "ማሳወቂያ በርቷል", pushFail: "ማሳወቂያን ማብራት አልተቻለም። እንደገና ይሞክሩ።",
@@ -201,6 +209,8 @@ const I = {
 };
 const svg = (d, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}><path d="${d}"/></svg>`;
 const PLAY = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+const PREV = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM20 6v12L9.5 12z"/></svg>`;
+const NEXT = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/></svg>`;
 const PAUSE = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg>`;
 
 // ------------------------------------------------------------------ Bible
@@ -346,6 +356,35 @@ async function playItem(it) {
   } catch (e) { toast(t("noAudio")); }
   P.busy = ""; updateMini(); updatePlayerUi();
 }
+// ----- hymn queue (next / previous) and playlists (saved on this phone only)
+const hasAudio = (h) => !!linkSafe(h.audioUrl) || (h.audioChunks | 0) > 0;
+const hArtist = (h) => String(h.artist || pick(h, "artist") || "").trim();
+const hAlbum = (h) => String(h.album || pick(h, "album") || "").trim();
+const hymnItem = (h) => ({ id: "h_" + h.id + "_" + (h.audioRev | 0), hid: h.id, title: hymnTitle(h), sub: [hArtist(h), hAlbum(h)].filter(Boolean).join(" · ") || t("cat_" + (h.category || "other")), url: linkSafe(h.audioUrl), key: h.id, chunks: h.audioChunks | 0 });
+function startQueue(ids, startId, shuffle) {
+  let q = ids.filter((i) => { const h = D.hymns.find((x) => x.id === i); return h && hasAudio(h); });
+  if (!q.length) { toast(t("noAudio")); return; }
+  if (shuffle) { q = q.slice(); for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } }
+  P.queue = q; P.qi = startId && q.includes(startId) ? q.indexOf(startId) : 0;
+  playItem(hymnItem(D.hymns.find((x) => x.id === q[P.qi])));
+}
+function skip(d) {
+  if (!P.queue || P.queue.length < 2) return;
+  if (d < 0 && au.currentTime > 3) { au.currentTime = 0; return; }       // like a music app: first press restarts the song
+  let i = P.qi + d; if (i < 0) i = 0; if (i >= P.queue.length) i = 0;
+  if (i === P.qi) { au.currentTime = 0; au.play().catch(() => {}); return; }
+  const h = D.hymns.find((x) => x.id === P.queue[i]); if (!h) return;
+  P.qi = i; playItem(hymnItem(h)); if (routeName() === "player") render(true);
+}
+const plAll = () => { const l = store.get("playlists", []); return Array.isArray(l) ? l : []; };
+const plSave = (l) => store.set("playlists", l);
+function plSheet() {
+  const hid = viewCtx.plSheet; if (!hid) return "";
+  const pls = plAll();
+  return `<div class="sheetbg" data-act="plClose"></div><div class="sheet"><b class="serif">${esc(t("plAdd"))}</b>
+  <div class="shl">${pls.map((p) => `<button class="shr" data-act="plToggle" data-v="${esc(p.id)}" data-id="${esc(hid)}"><span class="shk">${p.ids.includes(hid) ? "✓" : "＋"}</span><span style="flex:1;text-align:left">${esc(p.name)}</span><small>${p.ids.length}</small></button>`).join("") || `<div class="mu" style="padding:6px 0">${esc(t("plEmpty"))}</div>`}</div>
+  <div class="shb"><button class="pill" data-act="plNew" data-id="${esc(hid)}">＋ ${esc(t("plNew"))}</button><button class="pill" data-act="plClose">${esc(t("dismiss"))}</button></div></div>`;
+}
 function toggle() { if (!P.item) return; if (au.paused) au.play().catch(() => {}); else au.pause(); }
 function seekBy(s) { if (isFinite(au.duration)) au.currentTime = Math.min(Math.max(0, au.currentTime + s), au.duration); }
 function setSpeed() { const list = [1, 1.25, 1.5, 2, 0.75]; P.speed = list[(list.indexOf(P.speed) + 1) % list.length]; au.playbackRate = P.speed; updatePlayerUi(); }
@@ -363,12 +402,15 @@ function setMedia() {
     navigator.mediaSession.setActionHandler("pause", () => au.pause());
     navigator.mediaSession.setActionHandler("seekbackward", () => seekBy(-15));
     navigator.mediaSession.setActionHandler("seekforward", () => seekBy(15));
+    const qq = P.queue && P.queue.length > 1;
+    navigator.mediaSession.setActionHandler("previoustrack", qq ? () => skip(-1) : null);
+    navigator.mediaSession.setActionHandler("nexttrack", qq ? () => skip(1) : null);
     navigator.mediaSession.setActionHandler("seekto", (d) => { if (d.seekTime != null) au.currentTime = d.seekTime; });
   } catch (e) {}
 }
 au.addEventListener("play", () => { updateMini(); updatePlayerUi(); });
 au.addEventListener("pause", () => { updateMini(); updatePlayerUi(); });
-au.addEventListener("ended", () => { updateMini(); updatePlayerUi(); });
+au.addEventListener("ended", () => { updateMini(); updatePlayerUi(); if (P.queue && P.qi < P.queue.length - 1) skip(1); });   // plays the next hymn in the list
 au.addEventListener("timeupdate", () => updatePlayerUi(true));
 au.addEventListener("error", () => { if (P.item && au.src && au.src !== SILENT && !au.src.startsWith("data:")) { toast(t("noAudio")); } });
 
@@ -475,25 +517,64 @@ function viewSermons() {
   const list = teachingsSorted().filter((x) => !q || (x.titleAm + " " + x.titleEn + " " + x.speakerAm + " " + x.speakerEn).toLowerCase().includes(q));
   return `<h1 class="title">${esc(t("sermons"))}</h1><input class="search" id="q" type="search" placeholder="${esc(t("search"))}" value="${esc(viewCtx.q || "")}" autocomplete="off"><div class="list" id="results">${list.map(sermonRow).join("") || `<div class="empty">${esc(t("sermonNone"))}</div>`}</div>`;
 }
-const CATS = ["fasting", "feasts", "praise", "mary", "saints", "other"];
+const CATS = ["fasting", "feasts", "praise", "mary", "saints", "wereb", "english", "other"];
+const hPub = () => published(D.hymns).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+const hSearchText = (h) => (h.titleAm + " " + h.titleEn + " " + h.lyricsAm + " " + h.lyricsEn + " " + hArtist(h) + " " + hAlbum(h)).toLowerCase();
+function hGroups(kind) {
+  const m = new Map();
+  hPub().forEach((h) => { const k = kind === "a" ? hArtist(h) : hAlbum(h); if (!k) return; const g = m.get(k) || { name: k, n: 0, sub: "" }; g.n++; if (kind === "b" && !g.sub) g.sub = hArtist(h); m.set(k, g); });
+  return [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
 function viewHymns() {
+  const mode = viewCtx.hmode || "songs";
+  const seg = `<span class="seg hseg">${[["songs", "hSongs"], ["a", "hArtists"], ["b", "hAlbums"], ["p", "hLists"]].map(([k, s]) => `<button class="${mode === k ? "on" : ""}" data-act="hmode" data-v="${k}">${esc(t(s))}</button>`).join("")}</span>`;
+  const head = `<h1 class="title">${esc(t("hymns"))}</h1>${seg}`;
+  if (mode === "a" || mode === "b") {
+    const g = hGroups(mode);
+    return head + `<div class="list">${g.map((x) => `<a class="item row" href="#/hymns/${mode}/${encodeURIComponent(x.name)}" style="text-decoration:none;color:inherit"><span style="flex:1;min-width:0"><b>${esc(x.name)}</b>${x.sub ? `<span class="s">${esc(x.sub)}</span>` : ""}</span><span class="mu">${x.n} ›</span></a>`).join("") || `<div class="empty">${esc(t(mode === "a" ? "noArtists" : "noAlbums"))}</div>`}</div>`;
+  }
+  if (mode === "p") {
+    const L = plAll();
+    return head + `<p class="pad" style="margin:0 0 8px"><button class="pill" data-act="plNew">＋ ${esc(t("plNew"))}</button></p><div class="list">${L.map((p) => `<a class="item row" href="#/hymns/p/${esc(p.id)}" style="text-decoration:none;color:inherit"><span style="flex:1;min-width:0"><b>${esc(p.name)}</b></span><span class="mu">${p.ids.length} ›</span></a>`).join("") || `<div class="empty">${esc(t("plEmpty"))}</div>`}</div>`;
+  }
   const q = (viewCtx.q || "").toLowerCase(), cat = viewCtx.cat || "";
-  const list = published(D.hymns).sort((a, b) => (b.ts || 0) - (a.ts || 0)).filter((h) => (!cat || (h.category || "other") === cat) && (!q || (h.titleAm + " " + h.titleEn + " " + h.lyricsAm + " " + h.lyricsEn).toLowerCase().includes(q)));
-  return `<h1 class="title">${esc(t("hymns"))}</h1>
+  const list = hPub().filter((h) => (!cat || (h.category || "other") === cat) && (!q || hSearchText(h).includes(q)));
+  viewCtx.hq = list.map((h) => h.id);
+  return head + `
   <div class="chips"><button class="chip ${cat ? "" : "on"}" data-act="cat" data-v="">${esc(t("cat_all"))}</button>${CATS.map((c) => `<button class="chip ${cat === c ? "on" : ""}" data-act="cat" data-v="${c}">${esc(t("cat_" + c))}</button>`).join("")}</div>
   <input class="search" id="q" type="search" placeholder="${esc(t("search"))}" value="${esc(viewCtx.q || "")}" autocomplete="off">
-  <div class="list" id="results">${list.map(hymnRow).join("") || `<div class="empty">${esc(t("hymnNone"))}</div>`}</div>`;
+  <div class="list" id="results">${list.map((h) => hymnRow(h)).join("") || `<div class="empty">${esc(t("hymnNone"))}</div>`}</div>${plSheet()}`;
+}
+function viewHymnGroup(kind, key) {
+  viewCtx.hmode = kind;
+  let list = [], title = key, tools = "";
+  if (kind === "p") {
+    const pl = plAll().find((p) => p.id === key);
+    if (!pl) return topBar(t("hymns"), "#/hymns") + `<div class="empty">${esc(t("noContent"))}</div>`;
+    title = pl.name; list = pl.ids.map((i) => D.hymns.find((h) => h.id === i)).filter(Boolean);
+    tools = `<button class="pill" data-act="plRename" data-v="${esc(pl.id)}">${esc(t("plRename"))}</button><button class="pill" data-act="plDelete" data-v="${esc(pl.id)}">${esc(t("plDelete"))}</button>`;
+  } else list = hPub().filter((h) => (kind === "a" ? hArtist(h) : hAlbum(h)) === key);
+  viewCtx.hq = list.map((h) => h.id);
+  const ok = list.some(hasAudio);
+  return topBar(title, "#/hymns") + `<div class="pad"><p class="mu" style="margin:0 0 10px">${list.length} ${esc(t("plCount"))}</p>
+  <p class="gtools">${ok ? `<button class="pill on" data-act="playList">▶ ${esc(t("plPlay"))}</button><button class="pill" data-act="playList" data-v="shuffle">${esc(t("plShuffle"))}</button>` : ""}${tools}</p></div>
+  <div class="list">${list.map((h) => hymnRow(h, kind === "p" ? { rm: key } : {})).join("") || `<div class="empty">${esc(kind === "p" ? t("plNoHymns") : t("hymnNone"))}</div>`}</div>${plSheet()}`;
 }
 const hymnTitle = (h) => pick(h, "title") || "—";
-function hymnRow(h) { return `<div class="item row"><a href="#/hymn/${esc(h.id)}" style="text-decoration:none;color:inherit;display:block;flex:1;min-width:0"><b>${esc(hymnTitle(h))}</b><span class="s">${esc(t("cat_" + (h.category || "other")))}</span></a>${heart("hymn", h.id)}</div>`; }
+function hymnRow(h, opt = {}) {
+  const sub = [t("cat_" + (h.category || "other")), hArtist(h)].filter(Boolean).join(" · ");
+  const side = opt && opt.rm ? `<button class="heart" data-act="plRemove" data-v="${esc(opt.rm)}" data-id="${esc(h.id)}" aria-label="${esc(t("plRem"))}">✕</button>` : `<button class="heart" data-act="plAdd" data-id="${esc(h.id)}" aria-label="${esc(t("plAdd"))}">＋</button>`;
+  return `<div class="item row"><a href="#/hymn/${esc(h.id)}" style="text-decoration:none;color:inherit;display:block;flex:1;min-width:0"><b>${esc(hymnTitle(h))}</b><span class="s">${esc(sub)}</span></a>${side}${heart("hymn", h.id)}</div>`;
+}
 function viewHymn(id) {
   const h = D.hymns.find((x) => x.id === id);
   if (!h) return topBar(t("hymns"), "#/hymns") + `<div class="empty">${esc(t("noContent"))}</div>`;
   const lyr = (lang === "en" ? h.lyricsEn || h.lyricsAm : h.lyricsAm || h.lyricsEn) || "";
-  const hasAudio = !!linkSafe(h.audioUrl) || (h.audioChunks | 0) > 0;
+  const canPlay = hasAudio(h), ar = hArtist(h), al = hAlbum(h);
+  const meta = ar || al ? `<div class="mu" style="margin:0 0 10px">${ar ? `<a href="#/hymns/a/${encodeURIComponent(ar)}">${esc(ar)}</a>` : ""}${ar && al ? " · " : ""}${al ? `<a href="#/hymns/b/${encodeURIComponent(al)}">${esc(al)}</a>` : ""}</div>` : "";
   return topBar(hymnTitle(h), "#/hymns") + `<div class="pad"><div class="row" style="justify-content:space-between;margin:4px 0 12px"><span class="mu" style="font-weight:700">${esc(t("cat_" + (h.category || "other")))}</span>
-  <span style="display:flex;gap:8px;align-items:center">${heart("hymn", h.id)}${hasAudio ? `<button class="play" style="width:48px;height:48px" data-act="playHymn" data-id="${esc(h.id)}" aria-label="Play">${PLAY}</button>` : ""}</span></div>
-  ${lyr ? `<div class="serif" style="white-space:pre-wrap;font-size:1.1rem;line-height:1.75">${esc(lyr)}</div><p><button class="pill" data-act="shareHymn" data-id="${esc(h.id)}">${esc(t("share"))}</button></p>` : `<div class="mu">${esc(t("noLyrics"))}</div>`}</div>`;
+  <span style="display:flex;gap:8px;align-items:center"><button class="pill" data-act="plAdd" data-id="${esc(h.id)}">＋ ${esc(t("plAddShort"))}</button>${heart("hymn", h.id)}${canPlay ? `<button class="play" style="width:48px;height:48px" data-act="playHymn" data-id="${esc(h.id)}" aria-label="Play">${PLAY}</button>` : ""}</span></div>${meta}
+  ${lyr ? `<div class="serif" style="white-space:pre-wrap;font-size:1.1rem;line-height:1.75">${esc(lyr)}</div><p><button class="pill" data-act="shareHymn" data-id="${esc(h.id)}">${esc(t("share"))}</button></p>` : `<div class="mu">${esc(t("noLyrics"))}</div>`}</div>${plSheet()}`;
 }
 function viewEvents() {
   const evs = nextEvents();
@@ -641,14 +722,15 @@ async function bibleSearch(q) {
 function viewPlayer() {
   if (!P.item) return topBar(t("sermons"), "#/sermons") + `<div class="empty">${esc(t("noContent"))}</div>`;
   setTimeout(() => updatePlayerUi(), 0);
+  const nav = !!(P.queue && P.queue.length > 1 && P.item.hid);
   return `<div class="pl"><div class="bar" style="padding:0"><a class="back" href="#/${P.from || "sermons"}" aria-label="Back" style="color:var(--paper)">${svg(I.back)}</a></div>
   <div class="art"><img src="icons/icon-192.png" alt=""></div>
-  <h2 class="serif">${esc(P.item.title)}</h2><div class="sub">${esc(P.item.sub || "")}</div>
+  <h2 class="serif">${esc(P.item.title)}</h2><div class="sub">${esc(P.item.sub || "")}</div>${nav ? `<div class="sub" style="font-size:.85rem">${P.qi + 1} ${esc(t("queueOf"))} ${P.queue.length}</div>` : ""}
   <input id="seek" type="range" min="0" max="100" value="0" step="1" aria-label="Seek"><div class="times"><span id="tcur">0:00</span><span id="tdur"></span></div>
   <div class="busy" id="busy"></div>
-  <div class="ctl"><button class="sk" data-act="back15">−15</button><button class="big" id="bigplay" data-act="toggle" aria-label="Play/Pause">${PLAY}</button><button class="sk" data-act="fwd15">+15</button></div>
-  <div class="acts"><button id="spd" data-act="speed"></button><button id="slp" data-act="sleep"></button><button data-act="sharePlayer">${esc(t("shareLink"))}</button></div>
-  ${P.item.id.startsWith("t_") ? notesCard() : ""}</div>`;
+  <div class="ctl ${nav ? "q" : ""}">${nav ? `<button class="sk ic" data-act="prev" aria-label="${esc(t("prevT"))}">${PREV}</button>` : ""}<button class="sk" data-act="back15">−15</button><button class="big" id="bigplay" data-act="toggle" aria-label="Play/Pause">${PLAY}</button><button class="sk" data-act="fwd15">+15</button>${nav ? `<button class="sk ic" data-act="next" aria-label="${esc(t("nextT"))}">${NEXT}</button>` : ""}</div>
+  <div class="acts"><button id="spd" data-act="speed"></button><button id="slp" data-act="sleep"></button><button data-act="sharePlayer">${esc(t("shareLink"))}</button>${P.item.hid ? `<button data-act="plAdd" data-id="${esc(P.item.hid)}">＋ ${esc(t("plAddShort"))}</button>` : ""}</div>
+  ${P.item.id.startsWith("t_") ? notesCard() : ""}</div>${plSheet()}`;
 }
 
 function notesCard() {
@@ -772,7 +854,7 @@ function render(keepScroll) {
   let html;
   switch (name) {
     case "sermons": html = viewSermons(); break;
-    case "hymns": html = viewHymns(); break;
+    case "hymns": html = parts[1] ? viewHymnGroup(parts[1], decodeURIComponent(parts[2] || "")) : viewHymns(); break;
     case "hymn": html = viewHymn(decodeURIComponent(parts[1] || "")); break;
     case "events": html = viewEvents(); break;
     case "more": html = viewMore(); break;
@@ -806,8 +888,19 @@ document.addEventListener("click", (e) => {
   switch (act) {
     case "toggle": toggle(); break;
     case "openPlayer": P.from = routeName() === "hymn" ? location.hash.slice(2) : routeName(); location.hash = "#/player"; break;
-    case "playSermon": { const x = D.teachings.find((s) => s.id === id); if (!x) break; const it = sermonItem(x); P.from = "sermons"; playItem(it); if (it.url || it.chunks) location.hash = "#/player"; else toast(t("noAudio")); break; }
-    case "playHymn": { const h = D.hymns.find((s) => s.id === id); if (!h) break; const it = { id: "h_" + h.id + "_" + (h.audioRev | 0), title: hymnTitle(h), sub: t("cat_" + (h.category || "other")), url: linkSafe(h.audioUrl), key: h.id, chunks: h.audioChunks | 0 }; P.from = "hymn/" + h.id; playItem(it); location.hash = "#/player"; break; }
+    case "playSermon": { const x = D.teachings.find((s) => s.id === id); if (!x) break; const it = sermonItem(x); P.from = "sermons"; P.queue = null; playItem(it); if (it.url || it.chunks) location.hash = "#/player"; else toast(t("noAudio")); break; }
+    case "playHymn": { const h = D.hymns.find((s) => s.id === id); if (!h) break; const ids = viewCtx.hq && viewCtx.hq.includes(id) ? viewCtx.hq : [id]; P.from = "hymn/" + h.id; startQueue(ids, id); location.hash = "#/player"; break; }
+    case "playList": P.from = location.hash.slice(2); startQueue(viewCtx.hq || [], null, v === "shuffle"); location.hash = "#/player"; break;
+    case "prev": skip(-1); break;
+    case "next": skip(1); break;
+    case "hmode": viewCtx.hmode = v; render(true); break;
+    case "plAdd": viewCtx.plSheet = id; render(true); break;
+    case "plClose": viewCtx.plSheet = ""; render(true); break;
+    case "plToggle": { const L = plAll(), p = L.find((x) => x.id === v); if (p) { const k = p.ids.indexOf(id); if (k < 0) p.ids.push(id); else p.ids.splice(k, 1); plSave(L); } render(true); break; }
+    case "plNew": { const name = (prompt(t("plName")) || "").trim().slice(0, 60); if (!name) break; const L = plAll(); L.push({ id: "p" + Date.now().toString(36), name, ids: id ? [id] : [] }); plSave(L); render(true); break; }
+    case "plRemove": { const L = plAll(), p = L.find((x) => x.id === v); if (p) { p.ids = p.ids.filter((i) => i !== id); plSave(L); } render(true); break; }
+    case "plRename": { const L = plAll(), p = L.find((x) => x.id === v); if (!p) break; const n = (prompt(t("plName"), p.name) || "").trim().slice(0, 60); if (n) { p.name = n; plSave(L); render(true); } break; }
+    case "plDelete": { if (!confirm(t("plDelQ"))) break; plSave(plAll().filter((x) => x.id !== v)); location.hash = "#/hymns"; break; }
     case "shareHymn": { const h = D.hymns.find((s) => s.id === id); if (h) shareText([hymnTitle(h), (lang === "en" ? h.lyricsEn || h.lyricsAm : h.lyricsAm || h.lyricsEn), C.downloadPage || ""].filter(Boolean).join("\n\n"), hymnTitle(h)); break; }
     case "sharePlayer": if (P.item) shareText(`${P.item.title}\n${C.downloadPage || location.href}`, P.item.title); break;
     case "back15": seekBy(-15); break;
@@ -884,7 +977,7 @@ const effLang0 = (b, lg) => (lg === "am" && B.books[b] && !B.books[b].hasAm ? "e
 document.addEventListener("input", (e) => {
   if (e.target.id === "q") { viewCtx.q = e.target.value; const name = routeName(); const q = viewCtx.q.toLowerCase(); const out = $("#results"); if (!out) return;
     if (name === "sermons") { const l = teachingsSorted().filter((x) => !q || (x.titleAm + " " + x.titleEn + " " + x.speakerAm + " " + x.speakerEn).toLowerCase().includes(q)); out.innerHTML = l.map(sermonRow).join("") || `<div class="empty">${esc(t("sermonNone"))}</div>`; }
-    if (name === "hymns") { const l = published(D.hymns).sort((a, b) => (b.ts || 0) - (a.ts || 0)).filter((h) => (!viewCtx.cat || (h.category || "other") === viewCtx.cat) && (!q || (h.titleAm + " " + h.titleEn + " " + h.lyricsAm + " " + h.lyricsEn).toLowerCase().includes(q))); out.innerHTML = l.map(hymnRow).join("") || `<div class="empty">${esc(t("hymnNone"))}</div>`; }
+    if (name === "hymns") { const l = published(D.hymns).sort((a, b) => (b.ts || 0) - (a.ts || 0)).filter((h) => (!viewCtx.cat || (h.category || "other") === viewCtx.cat) && (!q || hSearchText(h).includes(q))); viewCtx.hq = l.map((h) => h.id); out.innerHTML = l.map((h) => hymnRow(h)).join("") || `<div class="empty">${esc(t("hymnNone"))}</div>`; }
   }
   if (e.target.id === "bq" && e.target.value.trim().length < 2) { const o = $("#bresults"), bb = $("#bbooks"); if (o) o.innerHTML = ""; if (bb) bb.hidden = false; }
   if (e.target.id === "nt" && P.item) noteLater(P.item.id, P.item.title, e.target.value);
